@@ -418,7 +418,7 @@ export const tools: ToolDefinition[] = [
     metaTitle: "PDF Merger — Merge & Combine PDF Files Online Free & Private",
     metaDescription: "Free online PDF merger. Combine multiple PDF documents into one entirely in your browser with zero server uploads, no file size limits, and 100% privacy.",
     keywords: ["pdf merger", "merge pdf", "combine pdf", "pdf joiner", "merge pdf online free", "private pdf merger"],
-    relatedTools: ["image-converter", "base64-encoder", "exif-remover"],
+    relatedTools: ["pdf-splitter", "pdf-compressor", "exif-remover"],
   },
   {
     id: "exif-remover",
@@ -452,6 +452,28 @@ export const tools: ToolDefinition[] = [
     metaDescription: "Convert .env files to Base64 Kubernetes Secret YAML, ConfigMaps, docker-compose environment blocks, gh secret set commands, or safe .env.example templates 100% in your browser.",
     keywords: ["env to kubernetes secret", "convert env to k8s secret yaml", "env to docker compose", "env to env example", "dotenv to github secrets"],
     relatedTools: ["kubernetes-yaml-validator", "docker-compose-validator", "yaml-converter"],
+  },
+  {
+    id: "pdf-splitter",
+    title: "PDF Splitter & Page Extractor",
+    description: "Extract specific pages or ranges (e.g. 1-3, 5, 8-10) from any PDF entirely in your browser. 100% private, zero uploads, no watermarks.",
+    category: "converters",
+    icon: "content_cut",
+    metaTitle: "PDF Splitter & Page Extractor — Split PDF Online Free (No Upload)",
+    metaDescription: "Free client-side PDF splitter and page extractor. Extract page ranges, odd/even pages, or halves locally in your browser with zero server uploads.",
+    keywords: ["pdf splitter no upload", "extract pages from pdf locally", "split pdf offline browser", "private pdf splitter", "remove pages from pdf free"],
+    relatedTools: ["pdf-merger", "pdf-compressor", "image-redactor"],
+  },
+  {
+    id: "pdf-compressor",
+    title: "PDF Compressor & Optimizer",
+    description: "Shrink bloated PDFs locally by rebuilding compressed object streams, removing edit history, and scrubbing metadata — 100% lossless text.",
+    category: "converters",
+    icon: "compress",
+    metaTitle: "PDF Compressor & Optimizer — Shrink PDF Online Free (No Upload)",
+    metaDescription: "Free client-side PDF compressor and metadata scrubber. Optimize PDF object streams and strip hidden author/creator tags locally in your browser with zero uploads.",
+    keywords: ["compress pdf no upload", "optimize pdf locally browser", "strip pdf metadata online", "private pdf compressor", "reduce pdf size client side"],
+    relatedTools: ["pdf-merger", "pdf-splitter", "exif-remover"],
   },
 ];
 

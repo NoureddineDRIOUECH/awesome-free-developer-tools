@@ -1,0 +1,262 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("pdf-compressor")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="tool-card p-4 sm:p-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span><strong>100% Local Optimization:</strong> Rebuilds your PDF using compressed object streams and removes orphaned revision history locally in RAM. Zero files leave your device.</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div
+          id="comp-dropzone"
+          class="border-2 border-dashed border-surface-container-highest hover:border-primary/50 transition-colors rounded-xl p-8 text-center cursor-pointer bg-surface-container-low/50"
+        >
+          <input type="file" id="comp-file-input" accept="application/pdf" class="hidden" />
+          <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
+            <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Choose a PDF file or drag &amp; drop here</p>
+              <p class="text-xs text-on-surface-variant mt-1">Lossless stream compression &amp; metadata scrubbing — keeps text crisp and selectable</p>
+            </div>
+            <button type="button" class="btn-primary text-xs pointer-events-auto mt-1">
+              Select PDF to Optimize
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace -->
+        <div id="comp-workspace" class="hidden mt-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-surface-container-low border border-surface-container-highest">
+            <div class="min-w-0">
+              <div id="comp-filename" class="text-sm font-semibold text-on-surface truncate"></div>
+              <div class="text-xs text-on-surface-variant mt-0.5 font-mono">
+                <span id="comp-pages" class="text-primary font-semibold"></span> &bull; Original: <span id="comp-orig-size"></span>
+              </div>
+            </div>
+            <button type="button" id="btn-comp-change" class="btn-secondary text-xs py-1.5 px-3">Change PDF</button>
+          </div>
+
+          <!-- Options -->
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest space-y-3">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" id="opt-rebuild" checked class="mt-0.5 accent-primary" />
+              <div>
+                <div class="text-sm font-medium text-on-surface">Rebuild clean document tree &amp; Object Streams</div>
+                <div class="text-xs text-on-surface-variant">Strips incremental edit history, unreferenced objects, and compresses cross-reference tables (100% lossless).</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" id="opt-strip-meta" checked class="mt-0.5 accent-primary" />
+              <div>
+                <div class="text-sm font-medium text-on-surface">Scrub PDF Metadata (Author, Creator, Software Tags)</div>
+                <div class="text-xs text-on-surface-variant">Removes hidden document properties for privacy and smaller headers.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Action -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="btn-run-compress" class="btn-primary text-sm flex items-center gap-2">
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <span>Optimize &amp; Compress PDF</span>
+            </button>
+          </div>
+
+          <!-- Result Summary -->
+          <div id="comp-result" class="hidden p-5 rounded-xl border border-primary/30 bg-primary/5 space-y-4">
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-lg bg-surface-container-low border border-surface-container-highest">
+                <div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Original</div>
+                <div id="res-orig" class="text-sm sm:text-base font-bold font-mono text-on-surface mt-0.5"></div>
+              </div>
+              <div class="p-3 rounded-lg bg-surface-container-low border border-surface-container-highest">
+                <div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Optimized</div>
+                <div id="res-new" class="text-sm sm:text-base font-bold font-mono text-primary mt-0.5"></div>
+              </div>
+              <div class="p-3 rounded-lg bg-surface-container-low border border-surface-container-highest">
+                <div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Saved</div>
+                <div id="res-saved" class="text-sm sm:text-base font-bold font-mono text-success mt-0.5"></div>
+              </div>
+            </div>
+            <p id="res-note" class="text-xs text-on-surface-variant"></p>
+            <a id="btn-download-comp" href="#" download="optimized.pdf" class="btn-primary text-sm inline-flex items-center gap-2">
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Download Optimized PDF
+            </a>
+          </div>
+        </div>
+
+        <AdSlot format="banner" class="my-6" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-comp" />
+</ToolLayout>
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.9/dist/pdf-lib.min.js"></script>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var dropzone = document.getElementById("comp-dropzone");
+  var fileInput = document.getElementById("comp-file-input");
+  var workspace = document.getElementById("comp-workspace");
+  if (!dropzone || !fileInput) return;
+
+  var filenameEl = document.getElementById("comp-filename");
+  var pagesEl = document.getElementById("comp-pages");
+  var origSizeEl = document.getElementById("comp-orig-size");
+  var optRebuild = document.getElementById("opt-rebuild");
+  var optStripMeta = document.getElementById("opt-strip-meta");
+  var btnRun = document.getElementById("btn-run-compress");
+  var btnChange = document.getElementById("btn-comp-change");
+  var resultBox = document.getElementById("comp-result");
+  var resOrig = document.getElementById("res-orig");
+  var resNew = document.getElementById("res-new");
+  var resSaved = document.getElementById("res-saved");
+  var resNote = document.getElementById("res-note");
+  var btnDownload = document.getElementById("btn-download-comp");
+
+  var loadedBytes = null;
+  var origSize = 0;
+  var baseName = "document";
+  var currentBlobUrl = null;
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-comp");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+  }
+
+  async function loadPdf(file) {
+    if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+      showToast("Please select a valid PDF file.");
+      return;
+    }
+    if (typeof window.PDFLib === "undefined") {
+      showToast("PDF engine is still loading — try again in a second.");
+      return;
+    }
+    try {
+      var buf = await file.arrayBuffer();
+      var doc = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      loadedBytes = buf;
+      origSize = file.size;
+      baseName = file.name.replace(/\.pdf$/i, "");
+      filenameEl.textContent = file.name;
+      pagesEl.textContent = doc.getPageCount() + (doc.getPageCount() === 1 ? " page" : " pages");
+      origSizeEl.textContent = formatSize(origSize);
+      resultBox.classList.add("hidden");
+      dropzone.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      showToast("PDF loaded locally — ready to optimize.");
+    } catch (err) {
+      showToast("Could not read PDF (it may be password-protected).");
+    }
+  }
+
+  btnRun.addEventListener("click", async function () {
+    if (!loadedBytes) return;
+    btnRun.disabled = true;
+    try {
+      var srcDoc = await window.PDFLib.PDFDocument.load(loadedBytes, { ignoreEncryption: true });
+      var outDoc;
+      if (optRebuild.checked) {
+        outDoc = await window.PDFLib.PDFDocument.create();
+        var indices = srcDoc.getPageIndices();
+        var pages = await outDoc.copyPages(srcDoc, indices);
+        pages.forEach(function (p) { outDoc.addPage(p); });
+      } else {
+        outDoc = srcDoc;
+      }
+
+      if (optStripMeta.checked) {
+        outDoc.setTitle("");
+        outDoc.setAuthor("");
+        outDoc.setSubject("");
+        outDoc.setKeywords([]);
+        outDoc.setProducer("");
+        outDoc.setCreator("");
+      }
+
+      var outBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
+      var newSize = outBytes.byteLength;
+      var diff = origSize - newSize;
+      var pct = origSize > 0 ? ((diff / origSize) * 100).toFixed(1) : "0.0";
+
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      var blob = new Blob([outBytes], { type: "application/pdf" });
+      currentBlobUrl = URL.createObjectURL(blob);
+      btnDownload.href = currentBlobUrl;
+      btnDownload.download = baseName + "-optimized.pdf";
+
+      resOrig.textContent = formatSize(origSize);
+      resNew.textContent = formatSize(newSize);
+      if (diff > 0) {
+        resSaved.textContent = "-" + pct + "%";
+        resSaved.className = "text-sm sm:text-base font-bold font-mono text-success mt-0.5";
+        resNote.textContent = "Saved " + formatSize(diff) + " with 100% lossless text and vector quality preserved.";
+      } else {
+        resSaved.textContent = "0%";
+        resSaved.className = "text-sm sm:text-base font-bold font-mono text-on-surface-variant mt-0.5";
+        resNote.textContent = "This PDF is already tightly compressed (most remaining size is embedded raster images). Metadata was cleaned and streams rebuilt cleanly.";
+      }
+      resultBox.classList.remove("hidden");
+      showToast("Optimization complete!");
+    } catch (err) {
+      showToast("Optimization failed: " + (err && err.message ? err.message : "unknown error"));
+    } finally {
+      btnRun.disabled = false;
+    }
+  });
+
+  btnChange.addEventListener("click", function () {
+    loadedBytes = null;
+    fileInput.value = "";
+    resultBox.classList.add("hidden");
+    workspace.classList.add("hidden");
+    dropzone.classList.remove("hidden");
+  });
+
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) loadPdf(e.target.files[0]);
+  });
+  dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("border-primary"); });
+  dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("border-primary"); });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("border-primary");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPdf(e.dataTransfer.files[0]);
+  });
+});
+</script>

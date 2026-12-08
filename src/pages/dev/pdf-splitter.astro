@@ -1,0 +1,284 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("pdf-splitter")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="tool-card p-4 sm:p-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span><strong>100% Client-Side Privacy:</strong> Your PDF is split and extracted locally in browser memory. Zero files are uploaded to any server.</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div
+          id="split-dropzone"
+          class="border-2 border-dashed border-surface-container-highest hover:border-primary/50 transition-colors rounded-xl p-8 text-center cursor-pointer bg-surface-container-low/50"
+        >
+          <input type="file" id="split-file-input" accept="application/pdf" class="hidden" />
+          <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
+            <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Choose a PDF file or drag &amp; drop here</p>
+              <p class="text-xs text-on-surface-variant mt-1">Extract specific pages or ranges (e.g. 1-3, 5, 8-10) with zero file size limits</p>
+            </div>
+            <button type="button" class="btn-primary text-xs pointer-events-auto mt-1">
+              Select PDF File
+            </button>
+          </div>
+        </div>
+
+        <!-- Loaded PDF Workspace -->
+        <div id="split-workspace" class="hidden mt-6 space-y-5">
+          <!-- File Summary Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-surface-container-low border border-surface-container-highest">
+            <div class="min-w-0">
+              <div id="split-filename" class="text-sm font-semibold text-on-surface truncate"></div>
+              <div class="text-xs text-on-surface-variant mt-0.5 flex items-center gap-2 font-mono">
+                <span id="split-page-count" class="text-primary font-semibold"></span>
+                <span>&bull;</span>
+                <span id="split-filesize"></span>
+              </div>
+            </div>
+            <button type="button" id="btn-change-pdf" class="btn-secondary text-xs py-1.5 px-3">
+              Change PDF
+            </button>
+          </div>
+
+          <!-- Quick Presets -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Quick Presets</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="first">First Page</button>
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="last">Last Page</button>
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="first-half">First Half</button>
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="second-half">Second Half</button>
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="odd">Odd Pages</button>
+              <button type="button" class="split-preset chip text-xs px-2.5 py-1" data-preset="even">Even Pages</button>
+            </div>
+          </div>
+
+          <!-- Range Input -->
+          <div>
+            <label for="split-range-input" class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5">
+              Pages to Extract (comma-separated pages or ranges)
+            </label>
+            <input
+              id="split-range-input"
+              type="text"
+              placeholder="e.g. 1-3, 5, 8-10"
+              class="w-full rounded-lg border border-surface-container-highest bg-surface-container-lowest px-3.5 py-2.5 text-sm font-mono text-on-surface focus:outline-none focus:border-primary"
+            />
+            <p id="split-range-preview" class="text-xs text-on-surface-variant mt-1.5"></p>
+          </div>
+
+          <!-- Action Button -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-surface-container-highest">
+            <button type="button" id="btn-extract-pdf" class="btn-primary text-sm flex items-center gap-2">
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>Extract &amp; Download PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <AdSlot format="banner" class="my-6" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-split" />
+</ToolLayout>
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.9/dist/pdf-lib.min.js"></script>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var dropzone = document.getElementById("split-dropzone");
+  var fileInput = document.getElementById("split-file-input");
+  var workspace = document.getElementById("split-workspace");
+  if (!dropzone || !fileInput) return;
+
+  var filenameEl = document.getElementById("split-filename");
+  var pageCountEl = document.getElementById("split-page-count");
+  var filesizeEl = document.getElementById("split-filesize");
+  var rangeInput = document.getElementById("split-range-input");
+  var rangePreview = document.getElementById("split-range-preview");
+  var btnExtract = document.getElementById("btn-extract-pdf");
+  var btnChange = document.getElementById("btn-change-pdf");
+  var presetBtns = document.querySelectorAll(".split-preset");
+
+  var loadedBytes = null;
+  var totalPages = 0;
+  var baseName = "document";
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-split");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+  }
+
+  function parseRanges(str, max) {
+    var pages = [];
+    var seen = {};
+    var parts = str.split(",");
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].trim();
+      if (!part) continue;
+      if (part.indexOf("-") !== -1) {
+        var bounds = part.split("-").map(function (n) { return parseInt(n.trim(), 10); });
+        if (bounds.length === 2 && !isNaN(bounds[0]) && !isNaN(bounds[1])) {
+          var start = Math.max(1, Math.min(bounds[0], bounds[1]));
+          var end = Math.min(max, Math.max(bounds[0], bounds[1]));
+          for (var p = start; p <= end; p++) {
+            if (!seen[p]) { seen[p] = true; pages.push(p); }
+          }
+        }
+      } else {
+        var num = parseInt(part, 10);
+        if (!isNaN(num) && num >= 1 && num <= max && !seen[num]) {
+          seen[num] = true;
+          pages.push(num);
+        }
+      }
+    }
+    return pages;
+  }
+
+  function updatePreview() {
+    if (!totalPages) return;
+    var pages = parseRanges(rangeInput.value, totalPages);
+    if (!pages.length) {
+      rangePreview.textContent = "Enter valid page numbers between 1 and " + totalPages + ".";
+      rangePreview.className = "text-xs text-error mt-1.5";
+    } else {
+      var sample = pages.length > 15 ? pages.slice(0, 15).join(", ") + " ..." : pages.join(", ");
+      rangePreview.textContent = "Will extract " + pages.length + " page" + (pages.length === 1 ? "" : "s") + ": " + sample;
+      rangePreview.className = "text-xs text-primary mt-1.5";
+    }
+  }
+
+  async function loadPdf(file) {
+    if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+      showToast("Please select a valid PDF file.");
+      return;
+    }
+    if (typeof window.PDFLib === "undefined") {
+      showToast("PDF engine is still loading — please try again in a second.");
+      return;
+    }
+    try {
+      var buf = await file.arrayBuffer();
+      var doc = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      loadedBytes = buf;
+      totalPages = doc.getPageCount();
+      baseName = file.name.replace(/\.pdf$/i, "");
+      filenameEl.textContent = file.name;
+      pageCountEl.textContent = totalPages + (totalPages === 1 ? " page" : " pages");
+      filesizeEl.textContent = formatSize(file.size);
+      rangeInput.value = totalPages > 1 ? "1-" + Math.min(3, totalPages) : "1";
+      updatePreview();
+      dropzone.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      showToast("Loaded " + totalPages + "-page PDF locally.");
+    } catch (err) {
+      showToast("Could not read PDF (it may be password-protected).");
+    }
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!totalPages) return;
+      var preset = btn.dataset.preset;
+      var mid = Math.ceil(totalPages / 2);
+      if (preset === "first") rangeInput.value = "1";
+      else if (preset === "last") rangeInput.value = String(totalPages);
+      else if (preset === "first-half") rangeInput.value = "1-" + mid;
+      else if (preset === "second-half") rangeInput.value = (mid + 1 <= totalPages ? (mid + 1) + "-" + totalPages : String(totalPages));
+      else if (preset === "odd") {
+        var odds = [];
+        for (var i = 1; i <= totalPages; i += 2) odds.push(i);
+        rangeInput.value = odds.join(", ");
+      } else if (preset === "even") {
+        var evens = [];
+        for (var j = 2; j <= totalPages; j += 2) evens.push(j);
+        rangeInput.value = evens.length ? evens.join(", ") : "1";
+      }
+      updatePreview();
+    });
+  });
+
+  rangeInput.addEventListener("input", updatePreview);
+
+  btnExtract.addEventListener("click", async function () {
+    if (!loadedBytes) return;
+    var pages = parseRanges(rangeInput.value, totalPages);
+    if (!pages.length) {
+      showToast("Please enter at least one valid page number.");
+      return;
+    }
+    try {
+      var srcDoc = await window.PDFLib.PDFDocument.load(loadedBytes, { ignoreEncryption: true });
+      var outDoc = await window.PDFLib.PDFDocument.create();
+      var indices = pages.map(function (p) { return p - 1; });
+      var copied = await outDoc.copyPages(srcDoc, indices);
+      copied.forEach(function (page) { outDoc.addPage(page); });
+      var outBytes = await outDoc.save({ useObjectStreams: true });
+      var blob = new Blob([outBytes], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = baseName + "-extracted.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Extracted " + pages.length + " pages (" + formatSize(blob.size) + ")!");
+    } catch (err) {
+      showToast("Error extracting pages: " + (err && err.message ? err.message : "unknown error"));
+    }
+  });
+
+  btnChange.addEventListener("click", function () {
+    loadedBytes = null;
+    totalPages = 0;
+    fileInput.value = "";
+    workspace.classList.add("hidden");
+    dropzone.classList.remove("hidden");
+  });
+
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) loadPdf(e.target.files[0]);
+  });
+  dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("border-primary"); });
+  dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("border-primary"); });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("border-primary");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPdf(e.dataTransfer.files[0]);
+  });
+});
+</script>

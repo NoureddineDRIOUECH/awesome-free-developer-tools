@@ -14,8 +14,8 @@ const homeSchema = [
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "WebUtil - Free Online Web Tools",
-    description: "Free online developer tools including JSON formatter, Base64 encoder, password generator, color converter, and more. All tools run client-side.",
+    name: "WebUtil - Local Privacy & Developer Workbench",
+    description: "Free, 100% client-side PDF, image privacy, and developer tools. Redact screenshots, merge/split/compress PDFs, strip EXIF GPS data, convert .env secrets, and format JSON — zero server uploads.",
     url: siteUrl + "/",
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "All",
@@ -27,9 +27,9 @@ const homeSchema = [
     "@type": "Organization",
     name: "WebUtil",
     url: siteUrl,
-    description: "Free online developer tools that run entirely in your browser. Nothing uploaded. Nothing tracked.",
+    description: "Free online privacy and developer tools that run entirely in your browser. Nothing uploaded. Nothing tracked.",
     foundingDate: "2026",
-    sameAs: ["https://github.com/NoureddineDRIOUECH/WebUtil"],
+    sameAs: ["https://github.com/NoureddineDRIOUECH/awesome-free-developer-tools"],
   },
   {
     "@context": "https://schema.org",
@@ -46,115 +46,240 @@ const homeSchema = [
     },
   },
 ];
+
+const flagshipTools = [
+  {
+    title: "Screenshot & Image Redactor",
+    badge: "Privacy Favorite",
+    desc: "Paste with Ctrl+V, blackout API keys & passwords irreversibly, blur faces, and auto-strip EXIF.",
+    href: "/dev/image-redactor",
+    accent: "from-indigo-500/15 to-blue-500/5 border-indigo-500/30",
+    iconPath: "M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18",
+  },
+  {
+    title: "PDF Merger & Combiner",
+    badge: "Zero Uploads",
+    desc: "Combine unlimited contracts, tax returns, or invoices locally in RAM — no file limits or paywalls.",
+    href: "/dev/pdf-merger",
+    accent: "from-rose-500/15 to-orange-500/5 border-rose-500/30",
+    iconPath: "M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2",
+  },
+  {
+    title: "PDF Splitter & Extractor",
+    badge: "New",
+    desc: "Extract exact page ranges (e.g. 1-3, 5, 8-10) or split every page into separate local PDFs.",
+    href: "/dev/pdf-splitter",
+    accent: "from-amber-500/15 to-yellow-500/5 border-amber-500/30",
+    iconPath: "M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z",
+  },
+  {
+    title: "PDF Compressor",
+    badge: "New",
+    desc: "Shrink bloated PDFs for email & portal upload limits using local stream optimization & metadata cleanup.",
+    href: "/dev/pdf-compressor",
+    accent: "from-emerald-500/15 to-teal-500/5 border-emerald-500/30",
+    iconPath: "M19 14l-7 7m0 0l-7-7m7 7V3",
+  },
+  {
+    title: "Photo EXIF & GPS Stripper",
+    badge: "Privacy",
+    desc: "Reveal hidden home GPS coordinates & camera tags in photos, then scrub 100% of metadata in 1 click.",
+    href: "/dev/exif-remover",
+    accent: "from-cyan-500/15 to-sky-500/5 border-cyan-500/30",
+    iconPath: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z",
+  },
+  {
+    title: ".env to K8s & Docker Converter",
+    badge: "DevOps",
+    desc: "Convert .env files to Base64 Kubernetes Secrets, Docker Compose, gh secret set, or safe .env.example.",
+    href: "/dev/env-converter",
+    accent: "from-violet-500/15 to-purple-500/5 border-violet-500/30",
+    iconPath: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+  },
+];
 ---
 
 <BaseLayout
-  title="Free Online Developer Tools - JSON, Base64, Password Generator & More"
-  description="WebUtil offers free online developer tools that run entirely in your browser. Format JSON, encode Base64, generate passwords, convert colors, and more — no server uploads, 100% private."
+  title="WebUtil — Local Privacy Studio & Developer Workbench (Zero Uploads)"
+  description="Free 100% client-side PDF tools, screenshot redactor, EXIF GPS stripper, .env to Kubernetes Secret converter, and developer utilities. Everything runs locally in your browser."
   jsonLd={homeSchema}
 >
-  <!-- Hero Section -->
-  <section>
-    <div class="container-main py-16 sm:py-24">
+  <!-- Hero Workbench -->
+  <section class="relative overflow-hidden border-b border-surface-container-highest/60">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(92,124,250,0.14),transparent_60%)]"></div>
+    <div class="container-main relative py-14 sm:py-20">
       <div class="max-w-3xl mx-auto text-center">
-        <div class="mb-6">
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-surface-container-highest bg-surface-container-low px-3 py-1 text-xs font-medium text-on-surface-variant">
-            {totalTools}+ Tools — 100% Client-Side
-          </span>
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-medium text-on-surface">
+          <span class="size-2 rounded-full bg-success animate-pulse"></span>
+          <span>{totalTools} Local-First Tools &bull; 0 Bytes Uploaded &bull; No Sign-Up</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15]">
-          Developer Tools That
-          <span class="text-primary">Respect Your Privacy</span>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.08]">
+          The Browser Workbench That
+          <span class="bg-gradient-to-r from-primary via-indigo-400 to-cyan-300 bg-clip-text text-transparent">Never Uploads Your Files</span>
         </h1>
+
         <p class="mt-4 text-base sm:text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
-          Free online utility tools for developers. Everything runs in your browser —
-          nothing is uploaded, nothing is tracked, nothing is stored.
+          Redact screenshots, merge, split &amp; compress PDFs, strip GPS metadata, convert <code class="text-on-surface text-sm">.env</code> secrets, and format data — processed entirely inside your browser's local memory.
         </p>
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <a href="/tools" class="btn-primary text-base px-6 py-3">
-            Browse All Tools
-            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-            </svg>
+
+        <!-- Quick Command Bar -->
+        <div class="mt-7 max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5">
+          <button
+            type="button"
+            id="hero-cmdk-btn"
+            class="flex-1 flex items-center justify-between gap-3 rounded-xl border border-surface-container-highest bg-surface-container-low/90 hover:border-primary/60 px-4 py-3 text-sm text-on-surface-variant transition-all cursor-pointer shadow-lg shadow-black/20"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="size-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <span>Search {totalTools} tools (PDF, Redact, .env, JSON)...</span>
+            </span>
+            <kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded border border-surface-container-highest bg-surface-container text-[11px] font-mono text-on-surface-variant">⌘K</kbd>
+          </button>
+          <a href="/tools" class="btn-primary text-sm px-5 py-3 rounded-xl justify-center shrink-0">
+            All Tools
           </a>
-          <a href="/dev/json-formatter" class="btn-secondary text-base px-6 py-3">
-            Try JSON Formatter
-          </a>
+        </div>
+      </div>
+
+      <!-- Universal Smart Dropzone -->
+      <div class="mt-10 max-w-3xl mx-auto">
+        <div
+          id="universal-dropzone"
+          class="group relative rounded-2xl border-2 border-dashed border-surface-container-highest hover:border-primary/60 bg-surface-container-low/70 backdrop-blur-sm p-6 sm:p-8 text-center transition-all cursor-pointer"
+        >
+          <input type="file" id="universal-file-input" class="hidden" />
+          <div id="universal-idle" class="flex flex-col sm:flex-row items-center justify-center gap-4 text-left">
+            <div class="size-12 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+            </div>
+            <div class="text-center sm:text-left">
+              <p class="text-sm font-semibold text-on-surface">
+                Drop any file here — PDF, Photo, <code class="text-xs font-mono text-primary">.env</code>, JSON, YAML, SQL, or XML
+              </p>
+              <p class="text-xs text-on-surface-variant mt-1">
+                WebUtil inspects the file type locally in milliseconds and suggests the exact privacy-safe tool.
+              </p>
+            </div>
+          </div>
+
+          <!-- Detected File Actions -->
+          <div id="universal-detected" class="hidden text-left space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="detected-badge" class="px-2 py-0.5 rounded-md bg-primary/15 text-primary text-xs font-mono font-semibold uppercase"></span>
+                <span id="detected-filename" class="text-sm font-semibold text-on-surface truncate"></span>
+                <span id="detected-size" class="text-xs text-on-surface-variant font-mono shrink-0"></span>
+              </div>
+              <button type="button" id="universal-reset" class="text-xs text-on-surface-variant hover:text-on-surface shrink-0 cursor-pointer">
+                Choose another file
+              </button>
+            </div>
+            <div id="detected-actions" class="grid sm:grid-cols-3 gap-2.5"></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <AdSlot format="banner" class="container-main my-8" />
+  <!-- Flagship Studio Bento Grid -->
+  <section class="container-main py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-primary">Flagship Studio</span>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Local PDF, Image Privacy &amp; Secret Tools</h2>
+        <p class="text-sm text-on-surface-variant mt-1">Built to replace paywalled cloud tools with instant, verifiable on-device processing.</p>
+      </div>
+      <a href="/tools" class="text-sm font-medium text-primary hover:underline shrink-0">View all {totalTools} tools &rarr;</a>
+    </div>
 
-  <!-- Features Grid -->
-  <section class="container-main py-8">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {[
-        { title: "100% Private", desc: "All tools run client-side. Nothing leaves your browser.", icon: "shield" },
-        { title: "No Sign Up", desc: "Free to use. No accounts, no emails, no nonsense.", icon: "person" },
-        { title: "Blazing Fast", desc: "Zero server latency. Results appear instantly in your browser.", icon: "bolt" },
-        { title: "Always Free", desc: "No hidden fees, no usage limits, no premium tiers.", icon: "money" },
-      ].map((feat) => (
-        <div class="border border-surface-container-highest bg-surface-container-low rounded-lg p-5">
-          <div class="size-10 rounded-md bg-surface-container-high text-primary flex items-center justify-center mb-3">
-            {feat.icon === "shield" && <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.503-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.771.833.192 2.5 1.732 2.5z"/></svg>}
-            {feat.icon === "person" && <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>}
-            {feat.icon === "bolt" && <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>}
-            {feat.icon === "money" && <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {flagshipTools.map((ft) => (
+        <a
+          href={ft.href}
+          class={`group relative rounded-xl border bg-gradient-to-br ${ft.accent} p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/25 flex flex-col`}
+        >
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="size-10 rounded-lg bg-surface-container/90 border border-surface-container-highest text-on-surface flex items-center justify-center group-hover:text-primary transition-colors">
+              <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d={ft.iconPath}/>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-container/80 border border-surface-container-highest text-on-surface-variant">
+              {ft.badge}
+            </span>
           </div>
-          <h2 class="font-semibold text-sm">{feat.title}</h2>
-          <p class="mt-1 text-sm text-on-surface-variant">{feat.desc}</p>
+          <h3 class="font-semibold text-base text-on-surface group-hover:text-primary transition-colors">{ft.title}</h3>
+          <p class="mt-1.5 text-xs sm:text-sm text-on-surface-variant leading-relaxed flex-1">{ft.desc}</p>
+          <div class="mt-4 text-xs font-medium text-primary flex items-center gap-1">
+            <span>Open locally</span>
+            <svg class="size-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Privacy Proof Bar -->
+  <section class="container-main py-4">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {[
+        { title: "Verifiable Zero Uploads", desc: "Open DevTools → Network tab while using any tool: 0 bytes leave your machine." },
+        { title: "No Paywalls or Watermarks", desc: "Merge, split, compress PDFs and redact screenshots with zero limits." },
+        { title: "Instant Native Speed", desc: "Powered by HTML5 Canvas, Web Crypto API, and local JS/WASM engines." },
+        { title: "Works Offline", desc: "Once loaded, core formatters, encoders, and redactors keep working offline." },
+      ].map((feat) => (
+        <div class="border border-surface-container-highest bg-surface-container-low/70 rounded-xl p-4">
+          <h3 class="font-semibold text-sm text-on-surface">{feat.title}</h3>
+          <p class="mt-1 text-xs text-on-surface-variant leading-relaxed">{feat.desc}</p>
         </div>
       ))}
     </div>
   </section>
 
+  <AdSlot format="banner" class="container-main my-8" />
+
   <!-- Tools by Category -->
-  <section class="container-main py-8">
-    <div class="text-center mb-12">
-      <h2 class="section-title">All Developer Tools</h2>
+  <section class="container-main py-10">
+    <div class="text-center mb-10">
+      <h2 class="section-title">Full Developer &amp; Utility Directory</h2>
       <p class="section-subtitle mx-auto">
-        {totalTools} free tools across {allPairs.length} categories. Every tool runs 100% in your browser.
+        {totalTools} free tools across {allPairs.length} categories. Press <kbd class="px-1.5 py-0.5 rounded bg-surface-container-high font-mono text-xs">⌘K</kbd> anytime to jump directly to a tool.
       </p>
     </div>
     <CategoryGrid />
   </section>
 
-  <AdSlot format="banner" class="container-main my-8" />
-
-  <!-- SEO Content Section -->
-  <section class="container-main py-8 pb-16">
+  <!-- Editorial & Resources Section -->
+  <section class="container-main py-10 pb-16 border-t border-surface-container-highest/60">
     <div class="max-w-3xl mx-auto">
-      <h2 class="text-2xl font-semibold tracking-tight mb-4">Why Use WebUtil?</h2>
+      <h2 class="text-2xl font-semibold tracking-tight mb-4">Why Engineers &amp; Privacy-Conscious Users Choose WebUtil</h2>
       <div class="space-y-4 text-sm text-on-surface-variant leading-relaxed">
         <p>
-          WebUtil is a collection of free online developer tools designed with privacy and performance in mind.
-          Unlike other online tool websites, every tool on WebUtil runs entirely in your browser using client-side JavaScript.
-          Your data never leaves your device — there are no server uploads, no data logging, and no tracking.
+          Most free online PDF mergers, screenshot redactors, and developer formatters upload your private documents, API tokens, and production configuration files to remote servers. WebUtil is architected differently: every tool executes 100% client-side in your browser's local sandbox.
         </p>
         <p>
-          Our tools cover a wide range of developer needs: JSON formatting and validation, Base64 encoding and decoding,
-          URL encoding, password generation, UUID generation, color conversion, text case conversion, Markdown preview,
-          text diff checking, YAML/JSON conversion, and more.
-        </p>
-        <p>
-          Whether you're a web developer, software engineer, or just someone who needs a quick utility,
-          WebUtil provides the tools you need with a clean, fast, and intuitive interface.
+          From irreversible screenshot blackout and EXIF GPS location scrubbing to Base64 Kubernetes Secret generation, PDF splitting, and RFC-compliant JSON/YAML/JWT inspection, WebUtil gives you desktop-grade speed without installing software or creating an account.
         </p>
       </div>
 
       <div class="mt-8 grid sm:grid-cols-2 gap-4">
         <a href="/blog" class="tool-card block">
-          <h3 class="font-semibold text-sm">Developer Blog & Guides</h3>
-          <p class="mt-1 text-sm text-on-surface-variant">
-            In-depth guides on JSON formatting, Base64 encoding, password security, and more.
+          <h3 class="font-semibold text-sm">Developer Blog &amp; Technical Guides</h3>
+          <p class="mt-1 text-xs text-on-surface-variant">
+            Deep dives on JWT security, UUID v7 indexing, EXIF privacy, Kubernetes YAML, and JSON standards.
           </p>
         </a>
-        <a href="/tools" class="tool-card block">
-          <h3 class="font-semibold text-sm">Browse All Tools</h3>
-          <p class="mt-1 text-sm text-on-surface-variant">
-            View all {totalTools} free developer tools organized by category.
+        <a href="/about" class="tool-card block">
+          <h3 class="font-semibold text-sm">Open Source &amp; Privacy Architecture</h3>
+          <p class="mt-1 text-xs text-on-surface-variant">
+            Audit how WebUtil processes files locally without telemetry, cookies, or cloud storage.
           </p>
         </a>
       </div>
@@ -163,3 +288,172 @@ const homeSchema = [
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var heroCmdBtn = document.getElementById("hero-cmdk-btn");
+  if (heroCmdBtn) {
+    heroCmdBtn.addEventListener("click", function () {
+      if (typeof window.openWebUtilCmdK === "function") window.openWebUtilCmdK();
+    });
+  }
+
+  var dropzone = document.getElementById("universal-dropzone");
+  var fileInput = document.getElementById("universal-file-input");
+  var idleView = document.getElementById("universal-idle");
+  var detectedView = document.getElementById("universal-detected");
+  var badgeEl = document.getElementById("detected-badge");
+  var filenameEl = document.getElementById("detected-filename");
+  var sizeEl = document.getElementById("detected-size");
+  var actionsEl = document.getElementById("detected-actions");
+  var resetBtn = document.getElementById("universal-reset");
+  if (!dropzone || !fileInput) return;
+
+  function formatBytes(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    return (b / 1048576).toFixed(2) + " MB";
+  }
+
+  function detectToolsForFile(file) {
+    var name = (file.name || "").toLowerCase();
+    var type = (file.type || "").toLowerCase();
+
+    if (type === "application/pdf" || name.endsWith(".pdf")) {
+      return {
+        label: "PDF",
+        actions: [
+          { title: "Merge PDFs", desc: "Combine with other PDFs", href: "/dev/pdf-merger" },
+          { title: "Split / Extract Pages", desc: "Extract page ranges locally", href: "/dev/pdf-splitter" },
+          { title: "Compress PDF", desc: "Shrink file size locally", href: "/dev/pdf-compressor" },
+        ],
+      };
+    }
+    if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) {
+      return {
+        label: "IMAGE",
+        actions: [
+          { title: "Redact / Blur Info", desc: "Blackout sensitive areas", href: "/dev/image-redactor" },
+          { title: "Strip EXIF & GPS", desc: "Remove hidden location tags", href: "/dev/exif-remover" },
+          { title: "Convert Format", desc: "Convert PNG, JPG & WebP", href: "/dev/image-converter" },
+        ],
+      };
+    }
+    if (name === ".env" || name.startsWith(".env.") || name.endsWith(".env")) {
+      return {
+        label: ".ENV",
+        actions: [
+          { title: "K8s Secret / Docker", desc: "Convert .env locally", href: "/dev/env-converter" },
+          { title: "Generate .env.example", desc: "Strip secret values for Git", href: "/dev/env-converter" },
+          { title: "Base64 Encoder", desc: "Encode individual values", href: "/dev/base64-encoder" },
+        ],
+      };
+    }
+    if (name.endsWith(".json")) {
+      return {
+        label: "JSON",
+        actions: [
+          { title: "JSON Formatter", desc: "Beautify & validate syntax", href: "/dev/json-formatter" },
+          { title: "JSON to CSV", desc: "Export to Excel / CSV", href: "/dev/json-to-csv" },
+          { title: "JSON to YAML", desc: "Convert to YAML format", href: "/dev/yaml-converter" },
+        ],
+      };
+    }
+    if (name.endsWith(".yml") || name.endsWith(".yaml")) {
+      return {
+        label: "YAML",
+        actions: [
+          { title: "YAML Converter", desc: "Convert YAML ↔ JSON", href: "/dev/yaml-converter" },
+          { title: "Kubernetes Validator", desc: "Validate K8s manifests", href: "/dev/kubernetes-yaml-validator" },
+          { title: "Docker Compose Check", desc: "Validate compose YAML", href: "/dev/docker-compose-validator" },
+        ],
+      };
+    }
+    if (name.endsWith(".sql")) {
+      return {
+        label: "SQL",
+        actions: [
+          { title: "SQL Formatter", desc: "Beautify & indent queries", href: "/dev/sql-formatter" },
+          { title: "Text Diff", desc: "Compare two SQL files", href: "/text/text-diff" },
+          { title: "Hash Generator", desc: "Compute SHA-256 checksum", href: "/dev/hash-generator" },
+        ],
+      };
+    }
+    if (name.endsWith(".xml") || name.endsWith(".svg")) {
+      return {
+        label: "XML",
+        actions: [
+          { title: "XML Formatter", desc: "Pretty-print & validate XML", href: "/dev/xml-formatter" },
+          { title: "Base64 Encoder", desc: "Encode as Data URI", href: "/dev/base64-encoder" },
+          { title: "HTML Entities", desc: "Escape special characters", href: "/dev/html-entities" },
+        ],
+      };
+    }
+    if (name.endsWith(".md") || name.endsWith(".markdown")) {
+      return {
+        label: "MARKDOWN",
+        actions: [
+          { title: "Markdown Preview", desc: "Live GFM HTML preview", href: "/text/markdown-preview" },
+          { title: "Word Counter", desc: "Words & reading time", href: "/text/word-counter" },
+          { title: "Text Diff", desc: "Compare revisions", href: "/text/text-diff" },
+        ],
+      };
+    }
+    return {
+      label: "FILE",
+      actions: [
+        { title: "Base64 Encoder", desc: "Encode file to Base64", href: "/dev/base64-encoder" },
+        { title: "SHA-256 Hash", desc: "Generate file checksum", href: "/dev/hash-generator" },
+        { title: "Browse All Tools", desc: "Explore full directory", href: "/tools" },
+      ],
+    };
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    var match = detectToolsForFile(file);
+    badgeEl.textContent = match.label;
+    filenameEl.textContent = file.name || "Dropped file";
+    sizeEl.textContent = formatBytes(file.size || 0);
+    actionsEl.innerHTML = match.actions.map(function (a) {
+      return '<a href="' + a.href + '" class="block rounded-xl border border-surface-container-highest bg-surface-container hover:border-primary/60 p-3.5 transition-all">' +
+        '<div class="text-sm font-semibold text-on-surface">' + a.title + ' &rarr;</div>' +
+        '<div class="text-xs text-on-surface-variant mt-0.5">' + a.desc + '</div>' +
+        '</a>';
+    }).join("");
+    idleView.classList.add("hidden");
+    detectedView.classList.remove("hidden");
+  }
+
+  dropzone.addEventListener("click", function (e) {
+    if (e.target.closest("a") || e.target.closest("#universal-reset")) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  dropzone.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    dropzone.classList.add("border-primary", "bg-primary/5");
+  });
+  dropzone.addEventListener("dragleave", function () {
+    dropzone.classList.remove("border-primary", "bg-primary/5");
+  });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("border-primary", "bg-primary/5");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      fileInput.value = "";
+      detectedView.classList.add("hidden");
+      idleView.classList.remove("hidden");
+    });
+  }
+});
+</script>

@@ -928,6 +928,70 @@ def env_to_k8s_data(env_text: str) -> dict[str, str]:
       { question: "Are my .env secrets sent to WebUtil servers?", answer: "No. All parsing, Base64 encoding, and file generation run 100% client-side in your browser." }
     ],
   },
+  {
+    id: "pdf-splitter",
+    title: "PDF Splitter & Page Extractor",
+    description: "Extract specific pages or ranges (e.g. 1-3, 5, 8-10) from any PDF entirely in your browser. 100% private, zero uploads, no watermarks.",
+    metaDescription: "Free client-side PDF splitter and page extractor. Extract page ranges, odd/even pages, or halves locally in your browser with zero server uploads.",
+    category: "converters",
+    keywords: ["pdf splitter no upload", "extract pages from pdf locally", "split pdf offline browser", "private pdf splitter", "remove pages from pdf free"],
+    relatedTools: ["pdf-merger", "pdf-compressor", "image-redactor"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (pdf-lib)", code: `import { PDFDocument } from 'pdf-lib';
+
+const src = await PDFDocument.load(pdfBytes);
+const out = await PDFDocument.create();
+// Extract pages 1, 2, 3 (0-indexed: 0, 1, 2)
+const copied = await out.copyPages(src, [0, 1, 2]);
+copied.forEach((page) => out.addPage(page));
+const extractedBytes = await out.save({ useObjectStreams: true });` },
+      { lang: "python", label: "Python (pypdf)", code: `from pypdf import PdfReader, PdfWriter
+
+reader = PdfReader("input.pdf")
+writer = PdfWriter()
+for page_num in [0, 1, 2]:  # pages 1-3
+    writer.add_page(reader.pages[page_num])
+with open("extracted.pdf", "wb") as f:
+    writer.write(f)` },
+      { lang: "bash", label: "Bash (qpdf)", code: `# Extract pages 1-3 and page 5 locally
+qpdf input.pdf --pages . 1-3,5 -- extracted.pdf` },
+    ],
+    content: "## Extracting Pages Without Uploading Private Documents\nExtracting a single signed signature page from a 40-page lease, pulling one W-2 form from a tax packet, or removing cover sheets from a bank statement shouldn't require uploading sensitive files to a cloud server. WebUtil's PDF Splitter parses your document's ISO 32000 object tree directly in browser RAM using pdf-lib, copies only the exact page dictionaries and font subsets you select into a clean new PDF, and triggers an instant local download.\n\n## Flexible Range Syntax & Presets\nEnter any combination of individual pages and hyphenated ranges separated by commas (for example, 1-3, 5, 9-12). Duplicates are automatically deduplicated, out-of-bounds numbers are safely ignored, and 1-click presets let you extract the First Page, Last Page, First Half, Second Half, Odd Pages, or Even Pages instantly.\n\n## Preserving Vector Text & Print Quality\nUnlike tools that convert PDF pages into screenshots before re-assembling them, WebUtil copies native PDF vector streams directly. Selectable text, hyperlinks, embedded fonts, and crisp print vectors remain 100% intact.",
+    faqItems: [
+      { question: "Does splitting a PDF reduce text sharpness or remove selectable text?", answer: "No. Pages are copied natively at the PDF object level without rasterization, so all vector text, fonts, and graphics remain 100% crisp and searchable." },
+      { question: "Is there a file size or page count limit?", answer: "No artificial paywall or server limit exists. Because processing happens in your device RAM, you can split large multi-hundred-page PDFs as fast as your browser allows." },
+      { question: "Are my PDFs ever sent to a server?", answer: "Never. Open DevTools → Network tab while extracting pages and you will see zero file uploads." }
+    ],
+  },
+  {
+    id: "pdf-compressor",
+    title: "PDF Compressor & Optimizer",
+    description: "Shrink bloated PDFs locally by rebuilding compressed object streams, removing edit history, and scrubbing metadata — 100% lossless text.",
+    metaDescription: "Free client-side PDF compressor and metadata scrubber. Optimize PDF object streams and strip hidden author/creator tags locally in your browser with zero uploads.",
+    category: "converters",
+    keywords: ["compress pdf no upload", "optimize pdf locally browser", "strip pdf metadata online", "private pdf compressor", "reduce pdf size client side"],
+    relatedTools: ["pdf-merger", "pdf-splitter", "exif-remover"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (pdf-lib)", code: `import { PDFDocument } from 'pdf-lib';
+
+const src = await PDFDocument.load(pdfBytes);
+const clean = await PDFDocument.create();
+const pages = await clean.copyPages(src, src.getPageIndices());
+pages.forEach((p) => clean.addPage(p));
+// Scrub metadata and enable compressed XRef object streams
+clean.setTitle(''); clean.setAuthor(''); clean.setProducer('');
+const optimized = await clean.save({ useObjectStreams: true });` },
+      { lang: "bash", label: "Bash (Ghostscript)", code: `# Lossy + stream compression locally via Ghostscript
+gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/ebook \\
+  -dNOPAUSE -dQUIET -dBATCH -sOutputFile=compressed.pdf input.pdf` },
+    ],
+    content: "## How Lossless Client-Side PDF Optimization Works\nMany PDFs exported from Word, macOS Preview, Adobe Acrobat, or repeated digital signing workflows accumulate huge amounts of invisible bloat: incremental edit revisions (deleted pages and old annotations remain inside the file!), unreferenced font/object definitions, uncompressed cross-reference tables, and hidden metadata properties (author name, software version, local file paths). WebUtil's PDF Compressor rebuilds your document from scratch into a fresh PDF container with compressed Object Streams (ISO 32000-1) and optional metadata scrubbing.\n\n## Honest Expectations: Lossless vs. Image-Heavy Scanned PDFs\nBecause this tool performs 100% lossless structural optimization, text-heavy reports, multi-edit contracts, and Word exports often shrink dramatically while keeping text razor-sharp and selectable. If a PDF consists primarily of already-compressed high-DPI camera scans, lossless optimization will clean metadata and structure cleanly but report minimal byte reduction rather than degrading your document into blurry low-res images.",
+    faqItems: [
+      { question: "Will optimizing my PDF make text blurry?", answer: "No. WebUtil uses lossless PDF object-stream compression and clean tree rebuilding—your text stays 100% vector-sharp and searchable." },
+      { question: "What metadata does the privacy scrubber remove?", answer: "It clears Title, Author, Subject, Keywords, Creator, and Producer tags embedded in the PDF Info dictionary so personal names and software fingerprints are not leaked when sharing documents." },
+      { question: "Is my PDF uploaded to a cloud server for compression?", answer: "Never. Everything executes locally inside your browser tab." }
+    ],
+  },
 ];
 
 export function getToolDataById(id: string): ToolData | undefined {

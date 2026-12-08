@@ -2,7 +2,14 @@
 import { tools, categories, getToolUrl } from "../lib/tools";
 const nonEmptyCategories = categories.filter((c) => tools.some((t) => t.category === c.id));
 const catCounts = Object.fromEntries(nonEmptyCategories.map((c) => [c.id, tools.filter((t) => t.category === c.id).length]));
-const allToolItems = tools.map((t) => ({ id: t.id, title: t.title, category: t.category, url: getToolUrl(t) }));
+const allToolItems = tools.map((t) => ({
+  id: t.id,
+  title: t.title,
+  description: t.description,
+  category: t.category,
+  keywords: t.keywords.slice(0, 4).join(" "),
+  url: getToolUrl(t),
+}));
 ---
 
 <nav class="sticky top-0 z-50 border-b border-surface-container-highest bg-background/80 backdrop-blur-xl">
@@ -42,11 +49,11 @@ const allToolItems = tools.map((t) => ({ id: t.id, title: t.title, category: t.c
     </div>
 
     <div class="flex items-center gap-2">
-      <button id="cmd-k-trigger" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-surface-container-highest text-xs text-on-surface-variant/60 hover:text-on-surface-variant hover:border-outline/50 transition-all duration-200 cursor-pointer" aria-label="Search tools (Cmd+K)">
-        <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button id="cmd-k-trigger" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-surface-container-highest text-xs text-on-surface-variant/80 hover:text-on-surface hover:border-primary/50 transition-all duration-200 cursor-pointer" aria-label="Search tools (Cmd+K)">
+        <svg class="size-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        Search...
+        <span class="hidden sm:inline">Search tools...</span>
         <kbd class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-surface-container-highest bg-surface-container text-[10px] font-mono"><span>⌘</span>K</kbd>
       </button>
 
@@ -142,27 +149,29 @@ const allToolItems = tools.map((t) => ({ id: t.id, title: t.title, category: t.c
   </div>
 </nav>
 
-<div id="cmd-k-modal" class="fixed inset-0 z-[100] hidden">
-  <div id="cmd-k-overlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
-  <div class="absolute inset-4 sm:inset-x-1/4 sm:top-[15%] sm:bottom-auto max-h-[60vh] rounded-xl border border-surface-container-highest bg-surface-container shadow-2xl overflow-hidden flex flex-col animate-slide-up">
-    <div class="flex items-center gap-3 px-4 h-14 border-b border-surface-container-highest shrink-0">
-      <svg class="size-4 text-on-surface-variant/50 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-      </svg>
-      <input
-        id="cmd-k-input"
-        type="text"
-        placeholder="Search tools..."
-        class="flex-1 bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/40 outline-none"
-        autofocus
-      />
-      <kbd class="text-[10px] text-on-surface-variant/40 font-mono border border-surface-container-highest rounded px-1.5 py-0.5">ESC</kbd>
-    </div>
-    <div id="cmd-k-results" class="flex-1 overflow-y-auto p-2 space-y-0.5 scrollbar-thin min-h-[200px]">
-      <div class="p-3 text-center text-xs text-on-surface-variant/40">Start typing to search...</div>
-    </div>
+<dialog id="cmd-k-dialog" class="cmd-dialog" closedby="any" aria-label="Search WebUtil tools">
+  <div class="flex items-center gap-3 px-4 h-14 border-b border-surface-container-highest shrink-0">
+    <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    <input
+      id="cmd-k-input"
+      type="search"
+      placeholder="Jump to any tool (PDF, Image Redactor, .env, JSON, UUID)..."
+      class="flex-1 bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/50 outline-none"
+      autocomplete="off"
+    />
+    <button type="button" id="cmd-k-close" class="text-[11px] text-on-surface-variant/70 hover:text-on-surface font-mono border border-surface-container-highest rounded px-1.5 py-0.5 cursor-pointer" aria-label="Close search">ESC</button>
   </div>
-</div>
+  <div id="cmd-k-results" class="flex-1 overflow-y-auto p-2 space-y-0.5 scrollbar-thin min-h-[240px]"></div>
+  <div class="px-4 py-2 border-t border-surface-container-highest bg-surface-container-low/60 flex items-center justify-between text-[11px] text-on-surface-variant/60 shrink-0">
+    <div class="flex items-center gap-3">
+      <span><kbd class="font-mono px-1 py-0.5 rounded bg-surface-container-high">↑↓</kbd> navigate</span>
+      <span><kbd class="font-mono px-1 py-0.5 rounded bg-surface-container-high">↵</kbd> open</span>
+    </div>
+    <span class="text-primary/80 font-medium">100% Client-Side</span>
+  </div>
+</dialog>
 
 <style>
   .nav-link {
@@ -289,42 +298,126 @@ function searchMobile() {
   });
 }
 
-function openCmdK() {
-  var modal = document.getElementById("cmd-k-modal");
-  var input = document.getElementById("cmd-k-input");
-  var results = document.getElementById("cmd-k-results");
-  if (!modal || !input) return;
-  results.innerHTML = '<div class="p-3 text-center text-xs text-on-surface-variant/40">Start typing to search...</div>';
-  modal.classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  setTimeout(function () { input.focus(); }, 50);
+var FEATURED_IDS = ["image-redactor", "pdf-merger", "pdf-splitter", "pdf-compressor", "exif-remover", "env-converter", "json-formatter", "jwt-decoder"];
+var supportsDisplayTransitionCache;
+
+function canTransitionDisplay() {
+  if (supportsDisplayTransitionCache !== undefined) return supportsDisplayTransitionCache;
+  if (!window.CSS || !window.CSS.supports || !window.CSS.supports("transition-behavior", "allow-discrete") || !document.body) {
+    return false;
+  }
+  var probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransitionCache = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransitionCache;
 }
 
-function closeCmdK() {
-  var modal = document.getElementById("cmd-k-modal");
-  if (modal) modal.classList.add("hidden");
-  document.body.style.overflow = "";
+function supportsTopLayerExit() {
+  return window.CSS && window.CSS.supports && window.CSS.supports("overlay", "auto") && canTransitionDisplay();
+}
+
+async function closeCmdK() {
+  var dialog = document.getElementById("cmd-k-dialog");
+  if (!dialog || !dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute("data-closing", "");
+    var anims = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+    if (anims.length > 0) {
+      await Promise.race([
+        Promise.allSettled(anims.map(function (a) { return a.finished; })),
+        new Promise(function (r) { setTimeout(r, 400); }),
+      ]);
+    }
+    if (!dialog.hasAttribute("data-closing")) return;
+    dialog.removeAttribute("data-closing");
+  }
+  dialog.close();
+}
+
+function renderCmdKItems(items, heading) {
+  var results = document.getElementById("cmd-k-results");
+  if (!results) return;
+  if (!items.length) {
+    results.innerHTML = '<div class="p-6 text-center text-xs text-on-surface-variant/60">No matching tools found. Try "PDF", "Image", ".env", or "JSON".</div>';
+    return;
+  }
+  var headerHtml = heading
+    ? '<div class="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant/50">' + heading + '</div>'
+    : "";
+  results.innerHTML = headerHtml + items.map(function (t, i) {
+    return '<a href="' + t.url + '" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" data-index="' + i + '" data-close-cmdk>' +
+      '<div class="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0"><svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>' +
+      '<div class="min-w-0 flex-1"><div class="font-medium text-on-surface truncate">' + t.title + '</div><div class="text-[11px] text-on-surface-variant/60 truncate">' + (t.description || "") + '</div></div>' +
+      '<span class="ml-2 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant/70 shrink-0">' + t.category + '</span>' +
+      '</a>';
+  }).join("");
+
+  results.querySelectorAll("[data-close-cmdk]").forEach(function (el) {
+    el.addEventListener("click", function () { closeCmdK(); });
+  });
+}
+
+function openCmdK() {
+  loadNavData();
+  var dialog = document.getElementById("cmd-k-dialog");
+  var input = document.getElementById("cmd-k-input");
+  if (!dialog || !input) return;
+  input.value = "";
+  var featured = FEATURED_IDS.map(function (id) {
+    return NAV_DATA.tools.find(function (t) { return t.id === id; });
+  }).filter(Boolean);
+  renderCmdKItems(featured.length ? featured : NAV_DATA.tools.slice(0, 8), "Flagship Privacy & Dev Tools");
+  if (!dialog.open) dialog.showModal();
+  setTimeout(function () { input.focus(); }, 20);
 }
 
 function toggleCmdK() {
-  var modal = document.getElementById("cmd-k-modal");
-  if (modal.classList.contains("hidden")) openCmdK();
+  var dialog = document.getElementById("cmd-k-dialog");
+  if (!dialog) return;
+  if (!dialog.open) openCmdK();
   else closeCmdK();
 }
+
+window.openWebUtilCmdK = openCmdK;
 
 function setupCmdK() {
   loadNavData();
   var trigger = document.getElementById("cmd-k-trigger");
-  var modal = document.getElementById("cmd-k-modal");
-  var overlay = document.getElementById("cmd-k-overlay");
+  var dialog = document.getElementById("cmd-k-dialog");
+  var closeBtn = document.getElementById("cmd-k-close");
   var input = document.getElementById("cmd-k-input");
-  var results = document.getElementById("cmd-k-results");
-  if (!modal || !input || !results) return;
+  if (!dialog || !input) return;
 
-  trigger.removeEventListener("click", openCmdK);
-  trigger.addEventListener("click", openCmdK);
-  overlay.removeEventListener("click", closeCmdK);
-  overlay.addEventListener("click", closeCmdK);
+  if (trigger) {
+    trigger.removeEventListener("click", openCmdK);
+    trigger.addEventListener("click", openCmdK);
+  }
+  if (closeBtn) {
+    closeBtn.removeEventListener("click", closeCmdK);
+    closeBtn.addEventListener("click", closeCmdK);
+  }
+
+  if (!dialog.dataset.bound) {
+    dialog.dataset.bound = "true";
+    dialog.addEventListener("cancel", function (e) {
+      e.preventDefault();
+      closeCmdK();
+    });
+    // Safari fallback for closedby="any"
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", function (event) {
+        if (event.target !== dialog) return;
+        var rect = dialog.getBoundingClientRect();
+        var inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                     rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+        if (!inside) closeCmdK();
+      });
+    }
+  }
 
   input.removeEventListener("input", searchCmdK);
   input.addEventListener("input", searchCmdK);
@@ -336,31 +429,22 @@ function setupCmdK() {
 function searchCmdK() {
   loadNavData();
   var q = this.value.toLowerCase().trim();
-  var results = document.getElementById("cmd-k-results");
-  var tools = NAV_DATA.tools;
   if (!q) {
-    results.innerHTML = '<div class="p-3 text-center text-xs text-on-surface-variant/40">Start typing to search...</div>';
+    var featured = FEATURED_IDS.map(function (id) {
+      return NAV_DATA.tools.find(function (t) { return t.id === id; });
+    }).filter(Boolean);
+    renderCmdKItems(featured.length ? featured : NAV_DATA.tools.slice(0, 8), "Flagship Privacy & Dev Tools");
     return;
   }
-  var matched = tools.filter(function (t) {
-    return t.title.toLowerCase().includes(q) || t.id.includes(q) || t.category.includes(q);
-  }).slice(0, 10);
+  var matched = NAV_DATA.tools.filter(function (t) {
+    return t.title.toLowerCase().includes(q) ||
+      t.id.includes(q) ||
+      t.category.includes(q) ||
+      (t.description && t.description.toLowerCase().includes(q)) ||
+      (t.keywords && t.keywords.toLowerCase().includes(q));
+  }).slice(0, 12);
 
-  if (!matched.length) {
-    results.innerHTML = '<div class="p-3 text-center text-xs text-on-surface-variant/40">No tools found</div>';
-    return;
-  }
-  results.innerHTML = matched.map(function (t, i) {
-    return '<a href="' + t.url + '" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" data-index="' + i + '" data-close-cmdk>' +
-      '<svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>' +
-      '<span>' + t.title + '</span>' +
-      '<span class="ml-auto text-xs text-on-surface-variant/30">' + t.category + '</span>' +
-      '</a>';
-  }).join("");
-
-  results.querySelectorAll("[data-close-cmdk]").forEach(function (el) {
-    el.addEventListener("click", closeCmdK);
-  });
+  renderCmdKItems(matched, matched.length + " matching tool" + (matched.length === 1 ? "" : "s"));
 }
 
 function navCmdK(e) {

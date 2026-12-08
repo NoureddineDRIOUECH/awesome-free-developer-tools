@@ -77,19 +77,40 @@ const relatedPosts = getBlogPostsForTool(tool.id);
     { label: tool.title },
   ]}
 >
-  <!-- Hero -->
-  <section>
-    <div class="container-main py-12 sm:py-16">
-      <div class="max-w-3xl mx-auto text-center">
-        <div class="mb-6 animate-fade-in">
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-surface-container-highest bg-surface-container-low px-3 py-1 text-xs font-medium text-on-surface-variant">
-            Free Developer Tool — 100% Client-Side
-          </span>
+  <!-- Compact Workbench Hero -->
+  <section class="relative">
+    <div class="container-main pt-6 pb-6 sm:pt-8 sm:pb-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-on-surface">
+          <span class="size-1.5 rounded-full bg-success"></span>
+          <span>100% Client-Side &bull; Zero Server Uploads</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">{tool.title}</h1>
-        <p class="mt-4 text-base sm:text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-[1.15]">{tool.title}</h1>
+        <p class="mt-2.5 text-sm sm:text-base text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
           {tool.description}
         </p>
+
+        <!-- Workbench Quick-Switch Bar -->
+        {related.length > 0 && (
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+            <span class="text-[11px] text-on-surface-variant/60 mr-1">Switch tool:</span>
+            {related.slice(0, 3).map((rt) => (
+              <a
+                href={getToolUrl(rt)}
+                class="text-xs px-2.5 py-1 rounded-lg border border-surface-container-highest bg-surface-container-low hover:border-primary/50 hover:text-on-surface text-on-surface-variant transition-colors"
+              >
+                {rt.title}
+              </a>
+            ))}
+            <button
+              type="button"
+              onclick="window.openWebUtilCmdK && window.openWebUtilCmdK()"
+              class="text-xs px-2.5 py-1 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer font-medium"
+            >
+              ⌘K All Tools
+            </button>
+          </div>
+        )}
       </div>
     </div>
   </section>
