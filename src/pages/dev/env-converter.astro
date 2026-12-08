@@ -258,12 +258,12 @@ document.addEventListener("astro:page-load", function () {
   btnSample.addEventListener("click", function () {
     inputEl.value = [
       "# Database & Cache",
-      'DATABASE_URL="postgres://admin:s3cr3tPass!@db.internal:5432/prod"',
+      'DATABASE_URL="postgres://app_user:example_password@db.example.com:5432/prod"',
       "REDIS_URL=redis://cache.internal:6379/0",
       "",
       "# Authentication",
-      "JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9_replace_me",
-      "STRIPE_WEBHOOK_SECRET=whsec_9f8e7d6c5b4a3210",
+      "JWT_SECRET=replace_with_your_jwt_secret",
+      "WEBHOOK_SIGNING_SECRET=replace_with_your_webhook_secret",
       "",
       "# App Config",
       "NODE_ENV=production",
