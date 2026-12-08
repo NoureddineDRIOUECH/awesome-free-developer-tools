@@ -850,6 +850,84 @@ exiftool photo.jpg` },
       { question: "Does this tool work on iPhone, iPad, and Android browsers?", answer: "Yes. WebUtil is fully responsive and compatible with Safari on iOS and Chrome on Android, allowing you to sanitize photos directly on your phone before uploading them." }
     ],
   },
+  {
+    id: "image-redactor",
+    title: "Screenshot & Image Redactor",
+    description: "Blur, pixelate, or blackout sensitive info in screenshots directly in your browser. Paste with Ctrl+V — zero uploads and automatic EXIF stripping.",
+    metaDescription: "Free client-side screenshot redactor. Paste from clipboard (Ctrl+V), blackout API keys or blur faces locally on HTML5 Canvas, and download clean PNG/JPG with EXIF stripped.",
+    category: "images",
+    keywords: ["blur screenshot online", "redact image online no upload", "hide sensitive info in screenshot", "pixelate image privacy", "blackout text in photo"],
+    relatedTools: ["exif-remover", "image-converter", "pdf-merger"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (Canvas)", code: `// Irreversible solid blackout on HTML5 Canvas
+const ctx = canvas.getContext('2d');
+ctx.drawImage(sourceImage, 0, 0);
+ctx.fillStyle = '#000000';
+ctx.fillRect(x, y, width, height);
+// Re-exporting via toBlob() also strips EXIF metadata
+canvas.toBlob((blob) => download(blob), 'image/png');` },
+      { lang: "python", label: "Python (Pillow)", code: `from PIL import Image, ImageDraw
+
+img = Image.open("screenshot.png")
+draw = ImageDraw.Draw(img)
+# Draw an opaque blackout rectangle (x0, y0, x1, y1)
+draw.rectangle([120, 45, 480, 78], fill="black")
+img.save("redacted.png")` },
+      { lang: "bash", label: "Bash (ImageMagick)", code: `# Permanently blackout a region and strip all metadata
+magick screenshot.png -fill black -draw "rectangle 120,45 480,78" -strip redacted.png` },
+    ],
+    content: "## Why Solid Blackout Beats Blur & Pixelation for Text\nMost people reach for a blur or mosaic brush when hiding a password, API key, email address, or account number in a screenshot. Security researchers have repeatedly demonstrated that linear box blurs and weak pixelation over predictable monospace or sans-serif fonts can be reversed using tools like Depix—which hashes candidate characters through the same pixelation grid to recover the original text. When redacting credentials, credit card digits, tokens, or personal IDs, always use Solid Blackout mode. Solid fill overwrites the RGB pixel buffer with a uniform color, making mathematical recovery impossible. Reserve Pixelate and Gaussian Blur for faces, avatars, or non-text backgrounds.\n\n## Common Screenshot Leaks People Forget to Redact\nBefore posting a bug report on GitHub, sharing a dashboard on X, or attaching a receipt to a support ticket, double-check these frequently missed areas:\n- Browser URL bar and query parameters (OAuth state, session tokens, internal staging hostnames).\n- Open browser tabs showing private document titles, email subjects, or internal Slack channels.\n- Duplicate occurrences of your name, email, or workspace ID in sidebars, headers, and terminal prompts.\n- Embedded EXIF and GPS metadata—which WebUtil automatically strips because exporting from HTML5 Canvas writes fresh pixel buffers without legacy headers.\n\n## How to Verify Zero Uploads Yourself\nYou should never trust a privacy claim on faith when handling sensitive screenshots. Open your browser's Developer Tools (F12), switch to the Network tab, and clear the log. Then press Ctrl+V to paste a screenshot, draw blackout boxes, and click Download PNG. You will see zero outbound image uploads—every pixel operation runs locally in your browser's Canvas 2D context.",
+    faqItems: [
+      { question: "Can blurred or pixelated text in a screenshot be unblurred?", answer: "Yes, in some cases. Light Gaussian blur or small-block pixelation over standard fonts can be partially recovered using deconvolution or lookup-table attacks like Depix. For passwords, API keys, emails, and ID numbers, always choose Solid Blackout mode, which destroys the underlying pixel values completely." },
+      { question: "Can I paste screenshots directly without saving them to disk first?", answer: "Yes. Take a screenshot with Win+Shift+S (Windows) or Cmd+Ctrl+Shift+4 (macOS), then press Ctrl+V or Cmd+V anywhere on this page to load it immediately into the editor." },
+      { question: "Does downloading the redacted image also remove EXIF metadata?", answer: "Yes. Exporting from HTML5 Canvas generates a brand-new PNG or JPEG pixel stream, automatically stripping camera EXIF tags, GPS coordinates, and editing history." },
+      { question: "Is my unredacted screenshot ever uploaded to a server?", answer: "Never. All drawing, pixelation, blurring, and PNG/JPG encoding happen locally in your browser RAM. Zero bytes of your image are transmitted over the network." }
+    ],
+  },
+  {
+    id: "env-converter",
+    title: ".env to K8s Secret & Docker Converter",
+    description: "Convert .env files into Base64 Kubernetes Secrets, ConfigMaps, Docker Compose, docker run flags, GitHub CLI commands, or sanitized .env.example files locally.",
+    metaDescription: "Convert .env files to Base64 Kubernetes Secret YAML, ConfigMaps, docker-compose environment blocks, gh secret set commands, or safe .env.example templates 100% in your browser.",
+    category: "converters",
+    keywords: ["env to kubernetes secret", "convert env to k8s secret yaml", "env to docker compose", "env to env example", "dotenv to github secrets"],
+    relatedTools: ["kubernetes-yaml-validator", "docker-compose-validator", "yaml-converter"],
+    codeSnippets: [
+      { lang: "bash", label: "Bash (kubectl)", code: `# Generate a Kubernetes Secret YAML directly from a local .env file
+kubectl create secret generic app-secrets \\
+  --namespace default \\
+  --from-env-file=.env \\
+  --dry-run=client -o yaml > secret.yaml` },
+      { lang: "javascript", label: "JavaScript", code: `// Parse .env lines and Base64-encode values for Kubernetes Secret data
+const entries = rawEnv.split(/\\r?\\n/).filter((l) => l.trim() && !l.trim().startsWith('#'));
+const data = Object.fromEntries(
+  entries.map((line) => {
+    const i = line.indexOf('=');
+    const k = line.slice(0, i).trim();
+    const v = line.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+    return [k, Buffer.from(v, 'utf8').toString('base64')];
+  })
+);` },
+      { lang: "python", label: "Python", code: `import base64
+
+def env_to_k8s_data(env_text: str) -> dict[str, str]:
+    out = {}
+    for line in env_text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        out[k.strip()] = base64.b64encode(v.strip().strip('"\\'').encode()).decode()
+    return out` },
+    ],
+    content: "## Why Converting .env Files Locally Matters\nProduction .env files hold the keys to your entire stack: PostgreSQL connection strings, Stripe webhook secrets, JWT signing keys, and cloud API tokens. Pasting them into a server-backed online converter exposes live credentials to third-party access logs and analytics scripts. WebUtil parses your .env file and encodes every value exclusively inside your browser tab using the native TextEncoder API, so secrets never cross the network.\n\n## Handling Real-World .env Edge Cases\nSimple split-on-equals scripts break on real production environment files. This converter handles the quirks developers actually run into:\n- Quoted strings and escaped newlines: Values wrapped in double quotes (\"...\") preserve internal spaces, = signs inside Base64 tokens or database URLs, and \\n sequences.\n- Shell export prefixes: Lines starting with export KEY=VALUE are automatically normalized.\n- Inline comments: Trailing # comments on unquoted lines are stripped cleanly without corrupting values that contain # inside quotes.\n- UTF-8 safe Base64: Kubernetes Secret data fields require valid Base64 encoding of UTF-8 bytes—not legacy ASCII-only btoa(), which crashes on non-ASCII characters.\n\n## Bonus Workflow: Generating a Safe .env.example for Git\nEvery repository should ship a .env.example template so teammates know which variables are required, without risking accidental secret leaks in Git history. Switch to the .env.example tab to strip every secret value while preserving all section comments, blank lines, and variable names verbatim.",
+    faqItems: [
+      { question: "Why does Kubernetes Secret require Base64 encoding in the data field?", answer: "Kubernetes Secret manifests use Base64 under the data: field so arbitrary binary values (like TLS certificates or multiline PEM keys) can be represented safely in YAML. Remember that Base64 is encoding, not encryption—protect Secret manifests with RBAC, etcd encryption at rest, or Sealed Secrets / External Secrets Operator." },
+      { question: "What is the difference between a Kubernetes Secret and a ConfigMap?", answer: "Use a ConfigMap for non-sensitive configuration like PORT, NODE_ENV, or feature flags. Use a Secret for passwords, API tokens, and private keys so Kubernetes can restrict RBAC access and mount them in tmpfs memory." },
+      { question: "Does the GitHub CLI output work with private repositories?", answer: "Yes. Run the generated gh secret set commands inside your cloned repository (after running gh auth login), and GitHub CLI will encrypt each value with your repository's public key before uploading." },
+      { question: "Are my .env secrets sent to WebUtil servers?", answer: "No. All parsing, Base64 encoding, and file generation run 100% client-side in your browser." }
+    ],
+  },
 ];
 
 export function getToolDataById(id: string): ToolData | undefined {

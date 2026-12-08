@@ -1,0 +1,483 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("image-redactor")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="tool-card p-4 sm:p-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span><strong>100% Local Canvas Processing:</strong> Paste with <kbd class="px-1.5 py-0.5 rounded bg-surface-container-highest text-[11px] font-mono">Ctrl+V</kbd> or drop a file. Your screenshots never leave your browser, and EXIF metadata is stripped automatically on export.</span>
+        </div>
+
+        <!-- Upload / Paste Zone -->
+        <div
+          id="redactor-dropzone"
+          class="border-2 border-dashed border-surface-container-highest hover:border-primary/50 transition-colors rounded-xl p-10 text-center cursor-pointer bg-surface-container-low/50"
+        >
+          <input type="file" id="redactor-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+          <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
+            <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Paste screenshot (Ctrl+V / Cmd+V), drag & drop, or click to select</p>
+              <p class="text-xs text-on-surface-variant mt-1">Supports PNG, JPEG, WebP — ideal for hiding API keys, emails, addresses, and faces</p>
+            </div>
+            <button type="button" class="btn-primary text-xs pointer-events-auto mt-1">
+              Choose Image to Redact
+            </button>
+          </div>
+        </div>
+
+        <!-- Editor Workspace -->
+        <div id="redactor-workspace" class="hidden space-y-4">
+          <!-- Controls Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low border border-surface-container-highest">
+            <!-- Mode Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Redaction mode">
+              <button type="button" class="mode-btn chip active text-xs px-3 py-1.5" data-mode="solid" title="Irreversible solid box — best for passwords, API keys, and text">
+                Solid Blackout
+              </button>
+              <button type="button" class="mode-btn chip text-xs px-3 py-1.5" data-mode="pixelate" title="Mosaic pixelation — great for faces and avatars">
+                Pixelate
+              </button>
+              <button type="button" class="mode-btn chip text-xs px-3 py-1.5" data-mode="blur" title="Gaussian blur — great for backgrounds">
+                Blur
+              </button>
+            </div>
+
+            <!-- Mode Options -->
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Color picker for Solid mode -->
+              <div id="solid-options" class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                <span>Color:</span>
+                <button type="button" class="color-swatch size-5 rounded border-2 border-primary bg-black" data-color="#000000" aria-label="Black"></button>
+                <button type="button" class="color-swatch size-5 rounded border border-surface-container-highest bg-slate-800" data-color="#1e293b" aria-label="Dark Slate"></button>
+                <button type="button" class="color-swatch size-5 rounded border border-surface-container-highest bg-red-600" data-color="#dc2626" aria-label="Red"></button>
+                <button type="button" class="color-swatch size-5 rounded border border-surface-container-highest bg-white" data-color="#ffffff" aria-label="White"></button>
+              </div>
+
+              <!-- Intensity slider for Pixelate / Blur -->
+              <div id="strength-options" class="hidden flex items-center gap-2 text-xs text-on-surface-variant">
+                <label for="strength-slider">Strength:</label>
+                <input id="strength-slider" type="range" min="6" max="32" value="16" class="w-24 accent-primary" />
+                <span id="strength-val" class="font-mono text-[11px] w-6">16</span>
+              </div>
+
+              <div class="h-4 w-px bg-surface-container-highest hidden sm:block"></div>
+
+              <button type="button" id="btn-undo" class="btn-secondary text-xs py-1.5 px-2.5 disabled:opacity-40" disabled title="Undo last box (Ctrl+Z)">
+                Undo
+              </button>
+              <button type="button" id="btn-clear-boxes" class="btn-secondary text-xs py-1.5 px-2.5 disabled:opacity-40" disabled>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Security Hint -->
+          <div id="security-tip" class="text-xs text-on-surface-variant flex items-center justify-between px-1">
+            <span>Click and drag anywhere on the image below to redact sensitive areas.</span>
+            <span id="redaction-count" class="font-mono text-[11px]">0 redactions</span>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="relative rounded-xl border border-surface-container-highest bg-surface-container-lowest overflow-hidden flex items-center justify-center p-2">
+            <canvas id="redactor-canvas" class="max-w-full max-h-[65vh] w-auto h-auto cursor-crosshair touch-none rounded shadow-sm"></canvas>
+          </div>
+
+          <!-- Export Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-surface-container-highest">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-download-png" class="btn-primary text-sm flex items-center gap-2">
+                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Download PNG
+              </button>
+              <button type="button" id="btn-download-jpg" class="btn-secondary text-sm">
+                Download JPG
+              </button>
+              <button type="button" id="btn-copy-img" class="btn-secondary text-sm flex items-center gap-1.5">
+                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                Copy Image
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="img-dimensions" class="text-xs text-on-surface-variant font-mono"></span>
+              <button type="button" id="btn-new-image" class="text-xs text-primary hover:underline">
+                Load Another Image
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <AdSlot format="banner" class="my-6" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-redactor" />
+</ToolLayout>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var dropzone = document.getElementById("redactor-dropzone");
+  var fileInput = document.getElementById("redactor-file-input");
+  var workspace = document.getElementById("redactor-workspace");
+  var canvas = document.getElementById("redactor-canvas");
+  if (!dropzone || !canvas) return;
+
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
+  var modeBtns = document.querySelectorAll(".mode-btn");
+  var colorSwatches = document.querySelectorAll(".color-swatch");
+  var solidOptions = document.getElementById("solid-options");
+  var strengthOptions = document.getElementById("strength-options");
+  var strengthSlider = document.getElementById("strength-slider");
+  var strengthVal = document.getElementById("strength-val");
+  var btnUndo = document.getElementById("btn-undo");
+  var btnClear = document.getElementById("btn-clear-boxes");
+  var btnDownloadPng = document.getElementById("btn-download-png");
+  var btnDownloadJpg = document.getElementById("btn-download-jpg");
+  var btnCopyImg = document.getElementById("btn-copy-img");
+  var btnNewImage = document.getElementById("btn-new-image");
+  var redactionCountEl = document.getElementById("redaction-count");
+  var imgDimensionsEl = document.getElementById("img-dimensions");
+
+  var sourceImage = null;
+  var sourceFilename = "redacted-screenshot";
+  var currentMode = "solid";
+  var currentColor = "#000000";
+  var currentStrength = 16;
+  var boxes = []; // { x, y, w, h, mode, color, strength }
+  var isDrawing = false;
+  var startX = 0;
+  var startY = 0;
+  var draftBox = null;
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-redactor");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      showToast("Please provide a valid image file (PNG, JPG, WebP).");
+      return;
+    }
+    sourceFilename = (file.name || "screenshot").replace(/\.[^.]+$/, "");
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        sourceImage = img;
+        boxes = [];
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        imgDimensionsEl.textContent = img.naturalWidth + " × " + img.naturalHeight + " px";
+        dropzone.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        render();
+        showToast("Image loaded — drag to redact sensitive areas.");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyBox(b) {
+    var x = Math.round(b.w < 0 ? b.x + b.w : b.x);
+    var y = Math.round(b.h < 0 ? b.y + b.h : b.y);
+    var w = Math.round(Math.abs(b.w));
+    var h = Math.round(Math.abs(b.h));
+    if (w < 2 || h < 2) return;
+
+    // Clamp to canvas bounds
+    x = Math.max(0, Math.min(canvas.width - 1, x));
+    y = Math.max(0, Math.min(canvas.height - 1, y));
+    w = Math.min(w, canvas.width - x);
+    h = Math.min(h, canvas.height - y);
+    if (w <= 0 || h <= 0) return;
+
+    if (b.mode === "solid") {
+      ctx.fillStyle = b.color || "#000000";
+      ctx.fillRect(x, y, w, h);
+    } else if (b.mode === "pixelate") {
+      var blockSize = Math.max(4, Math.round(b.strength * (Math.max(canvas.width, canvas.height) / 1000)));
+      blockSize = Math.max(6, Math.min(blockSize, Math.min(w, h)));
+      var imgData = ctx.getImageData(x, y, w, h);
+      var data = imgData.data;
+      for (var py = 0; py < h; py += blockSize) {
+        for (var px = 0; px < w; px += blockSize) {
+          var r = 0, g = 0, bl = 0, a = 0, count = 0;
+          var maxY = Math.min(py + blockSize, h);
+          var maxX = Math.min(px + blockSize, w);
+          for (var sy = py; sy < maxY; sy++) {
+            for (var sx = px; sx < maxX; sx++) {
+              var idx = (sy * w + sx) * 4;
+              r += data[idx];
+              g += data[idx + 1];
+              bl += data[idx + 2];
+              a += data[idx + 3];
+              count++;
+            }
+          }
+          r = Math.round(r / count);
+          g = Math.round(g / count);
+          bl = Math.round(bl / count);
+          a = Math.round(a / count);
+          for (var fy = py; fy < maxY; fy++) {
+            for (var fx = px; fx < maxX; fx++) {
+              var fIdx = (fy * w + fx) * 4;
+              data[fIdx] = r;
+              data[fIdx + 1] = g;
+              data[fIdx + 2] = bl;
+              data[fIdx + 3] = a;
+            }
+          }
+        }
+      }
+      ctx.putImageData(imgData, x, y);
+    } else if (b.mode === "blur") {
+      var blurPx = Math.max(4, Math.round(b.strength * (Math.max(canvas.width, canvas.height) / 1000)));
+      var off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      var octx = off.getContext("2d");
+      octx.filter = "blur(" + blurPx + "px)";
+      octx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.drawImage(off, x, y);
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    if (!sourceImage) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(sourceImage, 0, 0);
+    for (var i = 0; i < boxes.length; i++) {
+      applyBox(boxes[i]);
+    }
+    if (draftBox) {
+      applyBox(draftBox);
+      // Draw selection outline
+      ctx.save();
+      ctx.strokeStyle = "#5c7cfa";
+      ctx.lineWidth = Math.max(2, Math.round(Math.max(canvas.width, canvas.height) / 400));
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(draftBox.x, draftBox.y, draftBox.w, draftBox.h);
+      ctx.restore();
+    }
+    btnUndo.disabled = boxes.length === 0;
+    btnClear.disabled = boxes.length === 0;
+    redactionCountEl.textContent = boxes.length + (boxes.length === 1 ? " redaction" : " redactions");
+  }
+
+  function getCanvasCoords(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (!sourceImage) return;
+    canvas.setPointerCapture(e.pointerId);
+    var pt = getCanvasCoords(e);
+    isDrawing = true;
+    startX = pt.x;
+    startY = pt.y;
+    draftBox = {
+      x: startX,
+      y: startY,
+      w: 0,
+      h: 0,
+      mode: currentMode,
+      color: currentColor,
+      strength: currentStrength,
+    };
+  });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (!isDrawing || !draftBox) return;
+    var pt = getCanvasCoords(e);
+    draftBox.w = pt.x - startX;
+    draftBox.h = pt.y - startY;
+    render();
+  });
+
+  function finishDrawing() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    if (draftBox && Math.abs(draftBox.w) >= 4 && Math.abs(draftBox.h) >= 4) {
+      boxes.push(draftBox);
+    }
+    draftBox = null;
+    render();
+  }
+
+  canvas.addEventListener("pointerup", finishDrawing);
+  canvas.addEventListener("pointercancel", finishDrawing);
+
+  // Mode switching
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      modeBtns.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode;
+      if (currentMode === "solid") {
+        solidOptions.classList.remove("hidden");
+        strengthOptions.classList.add("hidden");
+      } else {
+        solidOptions.classList.add("hidden");
+        strengthOptions.classList.remove("hidden");
+      }
+    });
+  });
+
+  colorSwatches.forEach(function (sw) {
+    sw.addEventListener("click", function () {
+      colorSwatches.forEach(function (s) {
+        s.classList.remove("border-2", "border-primary");
+        s.classList.add("border", "border-surface-container-highest");
+      });
+      sw.classList.remove("border", "border-surface-container-highest");
+      sw.classList.add("border-2", "border-primary");
+      currentColor = sw.dataset.color;
+    });
+  });
+
+  strengthSlider.addEventListener("input", function () {
+    currentStrength = parseInt(strengthSlider.value, 10);
+    strengthVal.textContent = String(currentStrength);
+  });
+
+  btnUndo.addEventListener("click", function () {
+    if (boxes.length > 0) {
+      boxes.pop();
+      render();
+    }
+  });
+
+  btnClear.addEventListener("click", function () {
+    boxes = [];
+    render();
+    showToast("All redactions cleared.");
+  });
+
+  btnNewImage.addEventListener("click", function () {
+    sourceImage = null;
+    boxes = [];
+    fileInput.value = "";
+    workspace.classList.add("hidden");
+    dropzone.classList.remove("hidden");
+  });
+
+  function downloadAs(mime, ext) {
+    if (!sourceImage) return;
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = sourceFilename + "-redacted." + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded clean " + ext.toUpperCase() + " (EXIF stripped).");
+    }, mime, 0.95);
+  }
+
+  btnDownloadPng.addEventListener("click", function () { downloadAs("image/png", "png"); });
+  btnDownloadJpg.addEventListener("click", function () { downloadAs("image/jpeg", "jpg"); });
+
+  btnCopyImg.addEventListener("click", function () {
+    if (!sourceImage) return;
+    if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+      showToast("Clipboard image copy not supported in this browser — use Download PNG.");
+      return;
+    }
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () {
+        showToast("Redacted image copied to clipboard!");
+      }).catch(function () {
+        showToast("Could not copy to clipboard — use Download PNG instead.");
+      });
+    }, "image/png");
+  });
+
+  // Dropzone & file input
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+  });
+
+  dropzone.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    dropzone.classList.add("border-primary");
+  });
+  dropzone.addEventListener("dragleave", function () {
+    dropzone.classList.remove("border-primary");
+  });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("border-primary");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      loadImageFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  // Global clipboard paste (Ctrl+V / Cmd+V) and Ctrl+Z undo
+  document.addEventListener("paste", function (e) {
+    if (!document.getElementById("redactor-canvas")) return;
+    var items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf("image") !== -1) {
+        var file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          loadImageFile(file);
+        }
+        break;
+      }
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && boxes.length > 0) {
+      if (document.getElementById("redactor-canvas")) {
+        e.preventDefault();
+        boxes.pop();
+        render();
+      }
+    }
+  });
+});
+</script>

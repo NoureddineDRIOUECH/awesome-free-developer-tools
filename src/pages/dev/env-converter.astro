@@ -1,0 +1,303 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("env-converter")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="tool-card p-4 sm:p-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span><strong>Zero-Knowledge Secret Conversion:</strong> Your <code>.env</code> credentials and API keys are converted 100% locally in your browser. Nothing is transmitted, logged, or stored.</span>
+        </div>
+
+        <!-- Output Target Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-4" role="tablist" aria-label="Output format">
+          <button type="button" class="env-tab chip active text-xs px-3 py-1.5" data-target="k8s-secret">K8s Secret (Base64)</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="k8s-configmap">K8s ConfigMap</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="docker-compose">Docker Compose</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="docker-run">docker run -e</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="gh-secrets">GitHub CLI (gh)</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="env-example">.env.example</button>
+          <button type="button" class="env-tab chip text-xs px-3 py-1.5" data-target="json">JSON</button>
+        </div>
+
+        <!-- K8s Metadata Options (shown for k8s targets) -->
+        <div id="k8s-options" class="grid sm:grid-cols-2 gap-3 mb-4 p-3 rounded-lg bg-surface-container-low border border-surface-container-highest">
+          <div>
+            <label for="k8s-name" class="block text-xs font-medium text-on-surface-variant mb-1">Resource Name</label>
+            <input id="k8s-name" type="text" value="app-secrets" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-1.5 text-xs font-mono text-on-surface focus:outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="k8s-namespace" class="block text-xs font-medium text-on-surface-variant mb-1">Namespace</label>
+            <input id="k8s-namespace" type="text" value="default" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-1.5 text-xs font-mono text-on-surface focus:outline-none focus:border-primary" />
+          </div>
+        </div>
+
+        <!-- Split Editor -->
+        <div class="grid lg:grid-cols-2 gap-4">
+          <!-- Input -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <label for="env-input" class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                Input (.env)
+              </label>
+              <div class="flex items-center gap-2">
+                <span id="env-count" class="text-[11px] font-mono text-primary">0 vars</span>
+                <button type="button" id="btn-sample-env" class="text-xs text-primary hover:underline">Load Sample</button>
+                <button type="button" id="btn-clear-env" class="text-xs text-on-surface-variant hover:text-on-surface">Clear</button>
+              </div>
+            </div>
+            <textarea
+              id="env-input"
+              rows="14"
+              spellcheck="false"
+              placeholder="# Paste your .env file here&#10;DATABASE_URL=postgres://user:pass@localhost:5432/mydb&#10;JWT_SECRET=&quot;super-secret-key-2026&quot;&#10;REDIS_PORT=6379"
+              class="w-full rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3.5 text-xs sm:text-sm font-mono text-on-surface leading-relaxed focus:outline-none focus:border-primary resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Output -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span id="env-output-label" class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                Kubernetes Secret YAML
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-copy-env" class="btn-primary text-xs py-1 px-2.5">Copy</button>
+                <button type="button" id="btn-download-env" class="btn-secondary text-xs py-1 px-2.5">Download</button>
+              </div>
+            </div>
+            <textarea
+              id="env-output"
+              rows="14"
+              readonly
+              spellcheck="false"
+              placeholder="Converted output will appear here instantly..."
+              class="w-full rounded-lg border border-surface-container-highest bg-surface-container-low p-3.5 text-xs sm:text-sm font-mono text-on-surface leading-relaxed focus:outline-none resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <AdSlot format="banner" class="my-6" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-env" />
+</ToolLayout>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var inputEl = document.getElementById("env-input");
+  var outputEl = document.getElementById("env-output");
+  if (!inputEl || !outputEl) return;
+
+  var tabs = document.querySelectorAll(".env-tab");
+  var k8sOptions = document.getElementById("k8s-options");
+  var k8sNameEl = document.getElementById("k8s-name");
+  var k8sNsEl = document.getElementById("k8s-namespace");
+  var countEl = document.getElementById("env-count");
+  var outputLabelEl = document.getElementById("env-output-label");
+  var btnSample = document.getElementById("btn-sample-env");
+  var btnClear = document.getElementById("btn-clear-env");
+  var btnCopy = document.getElementById("btn-copy-env");
+  var btnDownload = document.getElementById("btn-download-env");
+
+  var currentTarget = "k8s-secret";
+
+  var targetMeta = {
+    "k8s-secret": { label: "Kubernetes Secret YAML (Base64)", filename: "secret.yaml", mime: "text/yaml" },
+    "k8s-configmap": { label: "Kubernetes ConfigMap YAML", filename: "configmap.yaml", mime: "text/yaml" },
+    "docker-compose": { label: "Docker Compose environment:", filename: "docker-compose.env.yml", mime: "text/yaml" },
+    "docker-run": { label: "docker run -e CLI Flags", filename: "docker-run-env.sh", mime: "text/plain" },
+    "gh-secrets": { label: "GitHub CLI (gh secret set)", filename: "set-gh-secrets.sh", mime: "text/plain" },
+    "env-example": { label: "Sanitized .env.example (Safe for Git)", filename: ".env.example", mime: "text/plain" },
+    "json": { label: "JSON Key-Value Object", filename: "env.json", mime: "application/json" },
+  };
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-env");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2400);
+  }
+
+  function toBase64Utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var binary = "";
+    for (var i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function parseEnv(raw) {
+    var lines = raw.replace(/\r\n/g, "\n").split("\n");
+    var entries = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line.startsWith("#")) continue;
+      if (line.startsWith("export ")) line = line.slice(7).trim();
+      var eqIdx = line.indexOf("=");
+      if (eqIdx <= 0) continue;
+      var key = line.slice(0, eqIdx).trim();
+      var val = line.slice(eqIdx + 1).trim();
+
+      if (val.length >= 2 && val[0] === '"' && val[val.length - 1] === '"') {
+        val = val.slice(1, -1).replace(/\\n/g, "\n").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+      } else if (val.length >= 2 && val[0] === "'" && val[val.length - 1] === "'") {
+        val = val.slice(1, -1);
+      } else {
+        // Strip inline comment preceded by whitespace
+        var hashIdx = val.search(/\s+#/);
+        if (hashIdx !== -1) val = val.slice(0, hashIdx).trim();
+      }
+      if (key) entries.push({ key: key, value: val });
+    }
+    return entries;
+  }
+
+  function yamlQuote(val) {
+    return JSON.stringify(String(val));
+  }
+
+  function shellSingleQuote(val) {
+    return "'" + String(val).replace(/'/g, "'\\''") + "'";
+  }
+
+  function convert() {
+    var raw = inputEl.value;
+    var entries = parseEnv(raw);
+    countEl.textContent = entries.length + (entries.length === 1 ? " var" : " vars");
+
+    if (entries.length === 0) {
+      outputEl.value = "";
+      return;
+    }
+
+    var name = (k8sNameEl.value || "app-secrets").trim().toLowerCase().replace(/[^a-z0-9.-]/g, "-") || "app-secrets";
+    var ns = (k8sNsEl.value || "default").trim() || "default";
+    var out = "";
+
+    if (currentTarget === "k8s-secret") {
+      out = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: " + name + "\n  namespace: " + ns + "\ntype: Opaque\ndata:\n";
+      entries.forEach(function (e) {
+        out += "  " + e.key + ": " + toBase64Utf8(e.value) + "\n";
+      });
+    } else if (currentTarget === "k8s-configmap") {
+      out = "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: " + name + "\n  namespace: " + ns + "\ndata:\n";
+      entries.forEach(function (e) {
+        out += "  " + e.key + ": " + yamlQuote(e.value) + "\n";
+      });
+    } else if (currentTarget === "docker-compose") {
+      out = "services:\n  app:\n    environment:\n";
+      entries.forEach(function (e) {
+        out += "      " + e.key + ": " + yamlQuote(e.value) + "\n";
+      });
+    } else if (currentTarget === "docker-run") {
+      out = "docker run \\\n";
+      entries.forEach(function (e) {
+        out += "  -e " + e.key + "=" + shellSingleQuote(e.value) + " \\\n";
+      });
+      out += "  your-image:latest\n";
+    } else if (currentTarget === "gh-secrets") {
+      out = "#!/usr/bin/env bash\n# Requires GitHub CLI (gh auth login)\n";
+      entries.forEach(function (e) {
+        out += "gh secret set " + e.key + " --body " + shellSingleQuote(e.value) + "\n";
+      });
+    } else if (currentTarget === "env-example") {
+      var rawLines = raw.replace(/\r\n/g, "\n").split("\n");
+      out = rawLines.map(function (line) {
+        var trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return line;
+        var prefix = trimmed.startsWith("export ") ? "export " : "";
+        var clean = prefix ? trimmed.slice(7).trim() : trimmed;
+        var idx = clean.indexOf("=");
+        if (idx <= 0) return line;
+        var k = clean.slice(0, idx).trim();
+        return prefix + k + "=";
+      }).join("\n");
+    } else if (currentTarget === "json") {
+      var obj = {};
+      entries.forEach(function (e) { obj[e.key] = e.value; });
+      out = JSON.stringify(obj, null, 2);
+    }
+
+    outputEl.value = out;
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) { t.classList.remove("active"); });
+      tab.classList.add("active");
+      currentTarget = tab.dataset.target;
+      outputLabelEl.textContent = targetMeta[currentTarget].label;
+      if (currentTarget === "k8s-secret" || currentTarget === "k8s-configmap") {
+        k8sOptions.classList.remove("hidden");
+      } else {
+        k8sOptions.classList.add("hidden");
+      }
+      convert();
+    });
+  });
+
+  inputEl.addEventListener("input", convert);
+  k8sNameEl.addEventListener("input", convert);
+  k8sNsEl.addEventListener("input", convert);
+
+  btnSample.addEventListener("click", function () {
+    inputEl.value = [
+      "# Database & Cache",
+      'DATABASE_URL="postgres://admin:s3cr3tPass!@db.internal:5432/prod"',
+      "REDIS_URL=redis://cache.internal:6379/0",
+      "",
+      "# Authentication",
+      "JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9_replace_me",
+      "STRIPE_WEBHOOK_SECRET=whsec_9f8e7d6c5b4a3210",
+      "",
+      "# App Config",
+      "NODE_ENV=production",
+      "PORT=8080",
+    ].join("\n");
+    convert();
+    showToast("Sample .env loaded.");
+  });
+
+  btnClear.addEventListener("click", function () {
+    inputEl.value = "";
+    convert();
+  });
+
+  btnCopy.addEventListener("click", function () {
+    if (!outputEl.value) return;
+    navigator.clipboard.writeText(outputEl.value).then(function () {
+      showToast("Copied " + targetMeta[currentTarget].label + " to clipboard!");
+    });
+  });
+
+  btnDownload.addEventListener("click", function () {
+    if (!outputEl.value) return;
+    var meta = targetMeta[currentTarget];
+    var blob = new Blob([outputEl.value], { type: meta.mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = meta.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Downloaded " + meta.filename);
+  });
+});
+</script>
