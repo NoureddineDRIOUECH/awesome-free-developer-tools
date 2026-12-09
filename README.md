@@ -57,6 +57,7 @@ All-in-one collections covering most daily dev utility needs.
 - [QR Code Generator](https://webutil.tech/generate/qr-code-generator) — Create QR codes from text or URLs, download as SVG.
 - [Wi-Fi QR Code Generator](https://webutil.tech/generate/wi-fi-qr-code-generator) — QR code for instant Wi-Fi network access.
 - [Secure WPA2 Password Generator](https://webutil.tech/generate/secure-wpa2-password-generator) — Router-friendly passwords without ambiguous characters.
+- [Event Schema Generator](https://digitalscholar.in/event-schema-generator/) — Generate and copy Schema.org Event JSON-LD for in-person or online event pages in your browser, with no signup.
 
 ## Converters
 
