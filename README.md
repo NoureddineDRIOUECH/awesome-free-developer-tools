@@ -26,6 +26,7 @@ All-in-one collections covering most daily dev utility needs.
 - [StackUtils](https://stackutils.dev) — 90+ browser-based utilities. No registration, privacy-friendly.
 - [IT-Tools](https://it-tools.tech) — Open-source collection of 80+ developer tools. Self-hostable.
 - [DevToys](https://devtoys.app) — Desktop app for Windows/macOS with 30+ developer utilities.
+- [Developer QA Studio](https://developer-release-checks.peakedart9.chatgpt.site/free-developer-ai-utility-hub/) — Browser checks for game localization, Shopify CSV imports, batch results, and paired model evaluations.
 
 ## JSON & Data
 
