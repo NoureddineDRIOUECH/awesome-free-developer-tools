@@ -26,7 +26,6 @@ All-in-one collections covering most daily dev utility needs.
 - [StackUtils](https://stackutils.dev) — 90+ browser-based utilities. No registration, privacy-friendly.
 - [IT-Tools](https://it-tools.tech) — Open-source collection of 80+ developer tools. Self-hostable.
 - [DevToys](https://devtoys.app) — Desktop app for Windows/macOS with 30+ developer utilities.
-- [Developer QA Studio](https://developer-release-checks.peakedart9.chatgpt.site/free-developer-ai-utility-hub/) — Browser checks for game localization, Shopify CSV imports, batch results, and paired model evaluations.
 
 ## JSON & Data
 
@@ -37,6 +36,7 @@ All-in-one collections covering most daily dev utility needs.
 - [SQL Formatter](https://webutil.tech/dev/sql-formatter) — Beautify SQL queries with customizable indentation.
 - [jsonlint.com](https://jsonlint.com) — JSON validator and formatter with error line highlighting.
 - [CyberChef](https://gchq.github.io/CyberChef) — The "Cyber Swiss Army Knife" for data transformation.
+- [Locale Proof](https://github.com/vova12345678910/locale-proof-game-string-check) — Compare game JSON catalogs for missing keys and changed format placeholders in the browser.
 
 ## Encoding & Crypto
 
