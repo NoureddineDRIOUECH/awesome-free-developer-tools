@@ -4,6 +4,7 @@
 
 ## Contents
 
+- [Local PDF & Image Privacy Studio (Zero Uploads)](#local-pdf--image-privacy-studio-zero-uploads)
 - [Multi-Tool Platforms](#multi-tool-platforms)
 - [JSON & Data](#json--data)
 - [Encoding & Crypto](#encoding--crypto)
@@ -13,6 +14,17 @@
 - [Validators](#validators)
 - [API Development](#api-development)
 - [CSS & Design](#css--design)
+
+## Local PDF & Image Privacy Studio (Zero Uploads)
+
+100% browser-based tools that process sensitive documents, screenshots, and secrets locally in RAM — open DevTools → Network tab to verify **0 bytes uploaded**:
+
+- [Screenshot & Image Redactor](https://webutil.tech/dev/image-redactor) — Paste with `Ctrl+V`, irreversibly blackout API keys & passwords, blur faces, and auto-strip EXIF metadata.
+- [PDF Merger & Combiner](https://webutil.tech/dev/pdf-merger) — Merge unlimited PDFs locally with zero file size limits or paywalls.
+- [PDF Splitter & Page Extractor](https://webutil.tech/dev/pdf-splitter) — Extract custom page ranges (`1-3, 5, 8-10`) or odd/even pages natively without rasterization.
+- [PDF Compressor & Optimizer](https://webutil.tech/dev/pdf-compressor) — Lossless object-stream optimization & PDF metadata scrubbing.
+- [Photo EXIF & GPS Stripper](https://webutil.tech/dev/exif-remover) — Inspect hidden camera tags & residential GPS coordinates, then scrub 100% of metadata in 1 click.
+- [.env to K8s Secret & Docker Converter](https://webutil.tech/dev/env-converter) — Convert `.env` files to UTF-8 Base64 Kubernetes Secrets, ConfigMaps, Docker Compose, `gh secret set`, or safe `.env.example` templates.
 
 ## Multi-Tool Platforms
 
