@@ -12,6 +12,7 @@ export function getStaticPaths() {
     "qr-code-generator",
     "wi-fi-qr-code-generator",
     "secure-wpa2-password-generator",
+    "invoice-generator",
   ];
   return tools
     .filter((t) => t.category === "generators" && !dedicated.includes(t.id))

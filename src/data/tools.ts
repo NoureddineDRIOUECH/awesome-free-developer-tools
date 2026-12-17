@@ -992,6 +992,83 @@ gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/ebook \\
       { question: "Is my PDF uploaded to a cloud server for compression?", answer: "Never. Everything executes locally inside your browser tab." }
     ],
   },
+  {
+    id: "images-to-pdf",
+    title: "Images to PDF Converter",
+    description: "Convert JPG, PNG, and WebP photos or scans into a single PDF locally in your browser. Drag to reorder, choose A4/Letter/Fit — zero uploads.",
+    metaDescription: "Free client-side Images to PDF converter. Combine unlimited JPG, PNG, and WebP photos into a clean PDF locally in your browser with zero uploads and no watermarks.",
+    category: "converters",
+    keywords: ["images to pdf no upload", "jpg to pdf offline browser", "png to pdf free no watermark", "combine photos into pdf private", "convert scans to pdf"],
+    relatedTools: ["pdf-merger", "pdf-compressor", "image-compressor"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (pdf-lib)", code: `import { PDFDocument } from 'pdf-lib';
+
+const pdf = await PDFDocument.create();
+const jpg = await pdf.embedJpg(jpgBytes);
+const page = pdf.addPage([jpg.width, jpg.height]);
+page.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
+const pdfBytes = await pdf.save({ useObjectStreams: true });` },
+      { lang: "python", label: "Python (img2pdf)", code: `import img2pdf
+
+with open("combined.pdf", "wb") as f:
+    f.write(img2pdf.convert(["scan1.jpg", "scan2.jpg"]))` },
+    ],
+    content: "## Turn Phone Photos & Document Scans into a Private PDF\nWhether you are combining receipt photos for expense reports, scanning a signed contract with your phone camera, or bundling passport/ID pages for a visa application, uploading personal photos to server-based JPG-to-PDF sites exposes sensitive documents. WebUtil embeds your JPG, PNG, and WebP images directly into an ISO 32000 PDF container locally inside your browser tab using pdf-lib—with zero watermarks, zero page limits, and zero server uploads.\n\n## Choosing the Right Page Layout\n- Fit to Image: Matches every PDF page to each photo's exact native dimensions so nothing gets cropped or stretched.\n- A4 Portrait (210 × 297 mm): Standard international print size for university, government, and European/UK filings.\n- US Letter (8.5 × 11 in): Standard North American paper size for contracts and tax documents.",
+    faqItems: [
+      { question: "Can I convert WebP and PNG screenshots alongside JPG photos?", answer: "Yes. JPG and PNG files are embedded natively, while WebP images are seamlessly converted on a local HTML5 Canvas before embedding into your PDF." },
+      { question: "Does this tool add a watermark or limit how many images I can convert?", answer: "No. There are zero watermarks, zero daily limits, and no account required." },
+      { question: "Are my scanned IDs or receipts uploaded to any server?", answer: "Never. Everything runs locally in your browser RAM." }
+    ],
+  },
+  {
+    id: "image-compressor",
+    title: "Photo Compressor to Exact KB",
+    description: "Shrink any JPG, PNG, or WebP photo under an exact KB limit (50 KB, 100 KB, 200 KB, 500 KB, 2 MB) for visa, passport, or job portals — 100% locally.",
+    metaDescription: "Free client-side image compressor to exact KB. Shrink photos and ID scans under 50KB, 100KB, 200KB, or 2MB locally via HTML5 Canvas with automatic EXIF stripping.",
+    category: "images",
+    keywords: ["compress image to 100kb", "reduce image size to 200kb", "compress photo under 500kb no upload", "passport photo size reducer", "shrink jpg to exact kb"],
+    relatedTools: ["image-redactor", "exif-remover", "images-to-pdf"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (Canvas)", code: `// Encode image locally via HTML5 Canvas at target JPEG quality
+const canvas = document.createElement('canvas');
+canvas.width = img.naturalWidth;
+canvas.height = img.naturalHeight;
+canvas.getContext('2d').drawImage(img, 0, 0);
+canvas.toBlob((blob) => console.log(blob.size), 'image/jpeg', 0.78);` },
+      { lang: "bash", label: "Bash (ImageMagick)", code: `# Compress JPEG to under 200 KB and strip EXIF locally
+magick photo.jpg -strip -define jpeg:extent=200kb photo-200kb.jpg` },
+    ],
+    content: "## Hit Strict Portal File-Size Limits Without Uploading Your ID\nGovernment visa portals, university admissions, scholarship forms, and job applications frequently reject photos with strict limits like \"Maximum file size: 100 KB\" or \"Under 200 KB\". Instead of guessing quality sliders—or uploading your passport photo to an unknown server—WebUtil runs a local binary-search optimization loop on HTML5 Canvas. It finds the highest possible JPEG or WebP quality that fits cleanly under your exact KB target, gently scaling dimensions only when necessary.\n\n## Automatic Privacy Cleanup\nBecause every output is re-encoded from raw Canvas pixels, embedded smartphone EXIF metadata and GPS home coordinates are automatically stripped from your compressed photo.",
+    faqItems: [
+      { question: "How does the compressor hit an exact KB target like 100 KB or 200 KB?", answer: "It runs a fast client-side binary search over JPEG/WebP quality levels at full resolution first, and only scales down dimensions if needed—giving you the sharpest image possible under your exact KB limit." },
+      { question: "Is it safe to compress my passport photo or driver's license here?", answer: "Yes. Zero bytes leave your computer—everything runs locally in your browser, and EXIF/GPS metadata is stripped automatically." },
+      { question: "Should I pick JPEG or WebP for government or job portals?", answer: "Choose JPEG (.jpg) for visa, university, and job application portals since virtually every legacy portal accepts .jpg. Choose WebP for websites and blogs." }
+    ],
+  },
+  {
+    id: "invoice-generator",
+    title: "Zero-Signup Invoice PDF Generator",
+    description: "Create clean, watermark-free PDF invoices locally in seconds. Auto-saves your business details in your browser — no account, no cloud, 100% free.",
+    metaDescription: "Create professional PDF invoices instantly in your browser with zero sign-up, zero watermarks, multi-currency support, tax/discount calculation, and local profile saving.",
+    category: "generators",
+    keywords: ["free invoice generator no sign up", "invoice pdf generator no watermark", "freelance invoice maker free", "offline invoice pdf creator", "client side invoice generator"],
+    relatedTools: ["pdf-merger", "pdf-compressor", "qr-code-generator"],
+    codeSnippets: [
+      { lang: "javascript", label: "JavaScript (pdf-lib)", code: `import { PDFDocument, StandardFonts } from 'pdf-lib';
+
+const doc = await PDFDocument.create();
+const page = doc.addPage([595.28, 841.89]); // A4
+const font = await doc.embedFont(StandardFonts.HelveticaBold);
+page.drawText('INVOICE #INV-001', { x: 48, y: 780, size: 22, font });
+const bytes = await doc.save();` },
+    ],
+    content: "## Professional Freelance Invoices Without Accounts or Watermarks\nMost online invoice makers let you spend ten minutes filling out your client details and line items, only to lock the PDF download behind a forced account sign-up, monthly subscription, or giant promotional watermark. WebUtil generates a clean, print-ready A4 vector PDF invoice locally in your browser using pdf-lib with zero watermarks and zero sign-up.\n\n## Built for Monthly Repeat Billing\nKeep \"Remember my business info locally\" checked and WebUtil saves your company name, contact details, default currency, and bank/Wise/PayPal payment instructions in your browser's localStorage. Next month, just change the Invoice #, client, and line items, and download your PDF in 10 seconds.",
+    faqItems: [
+      { question: "Does the generated PDF invoice have a WebUtil watermark?", answer: "No. Your downloaded PDF is 100% clean, vector-sharp, and completely watermark-free." },
+      { question: "Where is my saved business profile stored?", answer: "Strictly inside your own browser's localStorage. WebUtil has no backend database and never sees your client names, rates, or payment details." },
+      { question: "Does it support VAT, sales tax, discounts, and international currencies?", answer: "Yes. You can select USD, EUR, GBP, MAD, CAD, or AUD, and enter custom percentage discounts and tax/VAT rates with automatic calculation." }
+    ],
+  },
 ];
 
 export function getToolDataById(id: string): ToolData | undefined {

@@ -1,0 +1,420 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("invoice-generator")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="tool-card p-4 sm:p-6 space-y-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center justify-between flex-wrap gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <div class="flex items-center gap-2">
+            <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span><strong>Zero Sign-Up, Zero Watermark:</strong> Generate clean vector PDF invoices locally in your browser. Your client &amp; billing info never leaves your device.</span>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-on-surface-variant cursor-pointer">
+            <input type="checkbox" id="inv-remember" checked class="accent-primary" />
+            <span>Remember my business info locally</span>
+          </label>
+        </div>
+
+        <!-- Top Metadata Row -->
+        <div class="grid sm:grid-cols-4 gap-3">
+          <div>
+            <label for="inv-number" class="block text-xs font-medium text-on-surface-variant mb-1">Invoice #</label>
+            <input id="inv-number" type="text" value="INV-001" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs font-mono text-on-surface focus:outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="inv-date" class="block text-xs font-medium text-on-surface-variant mb-1">Issue Date</label>
+            <input id="inv-date" type="date" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="inv-due" class="block text-xs font-medium text-on-surface-variant mb-1">Due Date</label>
+            <input id="inv-due" type="date" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="inv-currency" class="block text-xs font-medium text-on-surface-variant mb-1">Currency</label>
+            <select id="inv-currency" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary">
+              <option value="$" selected>USD ($)</option>
+              <option value="EUR ">EUR (€)</option>
+              <option value="GBP ">GBP (£)</option>
+              <option value="MAD ">MAD (DH)</option>
+              <option value="CAD $">CAD ($)</option>
+              <option value="AUD $">AUD ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- From / Bill To -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-primary">From (Your Business)</h3>
+            <input id="inv-from-name" type="text" placeholder="Your Name or Company" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary" />
+            <textarea id="inv-from-details" rows="3" placeholder="Email, Phone, Street Address, Tax ID (optional)" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+          </div>
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-primary">Bill To (Client)</h3>
+            <input id="inv-to-name" type="text" placeholder="Client Name or Company" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary" />
+            <textarea id="inv-to-details" rows="3" placeholder="Client Email, Billing Address (optional)" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Line Items</h3>
+            <button type="button" id="btn-add-item" class="text-xs text-primary font-medium hover:underline cursor-pointer">+ Add Item</button>
+          </div>
+
+          <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant/70">
+            <div class="col-span-6">Description</div>
+            <div class="col-span-2 text-right">Qty</div>
+            <div class="col-span-2 text-right">Rate</div>
+            <div class="col-span-2 text-right">Amount</div>
+          </div>
+
+          <div id="inv-items-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Totals & Notes -->
+        <div class="grid sm:grid-cols-2 gap-4 pt-2 border-t border-surface-container-highest">
+          <div>
+            <label for="inv-notes" class="block text-xs font-medium text-on-surface-variant mb-1">Notes / Payment Instructions</label>
+            <textarea id="inv-notes" rows="4" placeholder="Bank transfer details (IBAN/SWIFT), PayPal, Wise, or thank-you note..." class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+          </div>
+
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-variant">Subtotal</span>
+              <span id="inv-subtotal" class="font-mono font-semibold text-on-surface">$0.00</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="inv-discount" class="text-on-surface-variant">Discount (%)</label>
+              <input id="inv-discount" type="number" min="0" max="100" step="0.5" value="0" class="w-24 text-right rounded border border-surface-container-highest bg-background px-2 py-1 font-mono text-xs text-on-surface focus:outline-none focus:border-primary" />
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="inv-tax" class="text-on-surface-variant">Tax / VAT (%)</label>
+              <input id="inv-tax" type="number" min="0" max="100" step="0.5" value="0" class="w-24 text-right rounded border border-surface-container-highest bg-background px-2 py-1 font-mono text-xs text-on-surface focus:outline-none focus:border-primary" />
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-surface-container-highest text-sm font-bold">
+              <span class="text-on-surface">Total Due</span>
+              <span id="inv-total" class="font-mono text-primary">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download CTA -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" id="btn-download-invoice" class="btn-primary text-sm flex items-center gap-2">
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Download Clean PDF Invoice</span>
+          </button>
+          <button type="button" id="btn-inv-sample" class="btn-secondary text-xs">Fill Sample Invoice</button>
+        </div>
+
+        <AdSlot format="banner" class="my-4" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-inv" />
+</ToolLayout>
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.9/dist/pdf-lib.min.js"></script>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var itemsList = document.getElementById("inv-items-list");
+  var btnDownload = document.getElementById("btn-download-invoice");
+  if (!itemsList || !btnDownload) return;
+
+  var numEl = document.getElementById("inv-number");
+  var dateEl = document.getElementById("inv-date");
+  var dueEl = document.getElementById("inv-due");
+  var currEl = document.getElementById("inv-currency");
+  var fromNameEl = document.getElementById("inv-from-name");
+  var fromDetEl = document.getElementById("inv-from-details");
+  var toNameEl = document.getElementById("inv-to-name");
+  var toDetEl = document.getElementById("inv-to-details");
+  var notesEl = document.getElementById("inv-notes");
+  var discountEl = document.getElementById("inv-discount");
+  var taxEl = document.getElementById("inv-tax");
+  var rememberEl = document.getElementById("inv-remember");
+  var subtotalEl = document.getElementById("inv-subtotal");
+  var totalEl = document.getElementById("inv-total");
+  var btnAddItem = document.getElementById("btn-add-item");
+  var btnSample = document.getElementById("btn-inv-sample");
+
+  var STORAGE_KEY = "webutil_invoice_profile_v1";
+
+  // Default dates (today + 14 days)
+  var today = new Date();
+  var due = new Date(today.getTime() + 14 * 86400000);
+  dateEl.value = today.toISOString().slice(0, 10);
+  dueEl.value = due.toISOString().slice(0, 10);
+
+  // Restore saved sender profile
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      if (saved.fromName) fromNameEl.value = saved.fromName;
+      if (saved.fromDetails) fromDetEl.value = saved.fromDetails;
+      if (saved.notes) notesEl.value = saved.notes;
+      if (saved.currency) currEl.value = saved.currency;
+    }
+  } catch (e) {}
+
+  var lineItems = [
+    { desc: "Web Development & Design", qty: 1, rate: 500 },
+  ];
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-inv");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  function saveProfile() {
+    if (!rememberEl.checked) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        fromName: fromNameEl.value,
+        fromDetails: fromDetEl.value,
+        notes: notesEl.value,
+        currency: currEl.value,
+      }));
+    } catch (e) {}
+  }
+
+  function calcTotals() {
+    var sub = 0;
+    for (var i = 0; i < lineItems.length; i++) {
+      sub += (Number(lineItems[i].qty) || 0) * (Number(lineItems[i].rate) || 0);
+    }
+    var discPct = Math.max(0, Number(discountEl.value) || 0);
+    var taxPct = Math.max(0, Number(taxEl.value) || 0);
+    var discAmt = sub * (discPct / 100);
+    var taxable = Math.max(0, sub - discAmt);
+    var taxAmt = taxable * (taxPct / 100);
+    var total = taxable + taxAmt;
+    var sym = currEl.value;
+    subtotalEl.textContent = sym + sub.toFixed(2);
+    totalEl.textContent = sym + total.toFixed(2);
+    return { sub: sub, discPct: discPct, discAmt: discAmt, taxPct: taxPct, taxAmt: taxAmt, total: total, sym: sym };
+  }
+
+  function renderItems() {
+    var sym = currEl.value;
+    itemsList.innerHTML = lineItems.map(function (item, idx) {
+      var amt = ((Number(item.qty) || 0) * (Number(item.rate) || 0)).toFixed(2);
+      return '<div class="grid grid-cols-12 gap-2 items-center p-2 rounded-lg border border-surface-container-highest bg-surface-container-low">' +
+        '<input type="text" class="item-desc col-span-12 sm:col-span-6 rounded border border-surface-container-highest bg-background px-2.5 py-1.5 text-xs text-on-surface focus:outline-none focus:border-primary" placeholder="Service or product description" data-idx="' + idx + '" value="' + item.desc.replace(/"/g, "&quot;") + '" />' +
+        '<input type="number" min="0" step="0.5" class="item-qty col-span-4 sm:col-span-2 text-right rounded border border-surface-container-highest bg-background px-2 py-1.5 text-xs font-mono text-on-surface focus:outline-none focus:border-primary" data-idx="' + idx + '" value="' + item.qty + '" />' +
+        '<input type="number" min="0" step="0.01" class="item-rate col-span-4 sm:col-span-2 text-right rounded border border-surface-container-highest bg-background px-2 py-1.5 text-xs font-mono text-on-surface focus:outline-none focus:border-primary" data-idx="' + idx + '" value="' + item.rate + '" />' +
+        '<div class="col-span-4 sm:col-span-2 flex items-center justify-end gap-2">' +
+          '<span class="text-xs font-mono text-on-surface">' + sym + amt + '</span>' +
+          (lineItems.length > 1 ? '<button type="button" class="item-del text-xs text-on-surface-variant hover:text-error cursor-pointer" data-idx="' + idx + '" title="Remove">✕</button>' : "") +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    itemsList.querySelectorAll(".item-desc").forEach(function (el) {
+      el.addEventListener("input", function () { lineItems[Number(el.dataset.idx)].desc = el.value; });
+    });
+    itemsList.querySelectorAll(".item-qty").forEach(function (el) {
+      el.addEventListener("input", function () {
+        lineItems[Number(el.dataset.idx)].qty = parseFloat(el.value) || 0;
+        var rowAmt = el.parentElement.querySelector("span");
+        if (rowAmt) rowAmt.textContent = currEl.value + (lineItems[Number(el.dataset.idx)].qty * lineItems[Number(el.dataset.idx)].rate).toFixed(2);
+        calcTotals();
+      });
+    });
+    itemsList.querySelectorAll(".item-rate").forEach(function (el) {
+      el.addEventListener("input", function () {
+        lineItems[Number(el.dataset.idx)].rate = parseFloat(el.value) || 0;
+        var rowAmt = el.parentElement.querySelector("span");
+        if (rowAmt) rowAmt.textContent = currEl.value + (lineItems[Number(el.dataset.idx)].qty * lineItems[Number(el.dataset.idx)].rate).toFixed(2);
+        calcTotals();
+      });
+    });
+    itemsList.querySelectorAll(".item-del").forEach(function (el) {
+      el.addEventListener("click", function () {
+        lineItems.splice(Number(el.dataset.idx), 1);
+        renderItems();
+        calcTotals();
+      });
+    });
+    calcTotals();
+  }
+
+  btnAddItem.addEventListener("click", function () {
+    lineItems.push({ desc: "", qty: 1, rate: 0 });
+    renderItems();
+  });
+
+  btnSample.addEventListener("click", function () {
+    numEl.value = "INV-2026-042";
+    fromNameEl.value = "Acme Studio LLC";
+    fromDetEl.value = "billing@acmestudio.example\n123 Market St, San Francisco, CA";
+    toNameEl.value = "Northwind Traders";
+    toDetEl.value = "accounts@northwind.example\n456 Oak Ave, Austin, TX";
+    notesEl.value = "Payment due within 14 days via bank transfer or Wise.\nThank you for your business!";
+    lineItems = [
+      { desc: "UI/UX Redesign & Component Library", qty: 1, rate: 1200 },
+      { desc: "Performance Optimization & SEO Audit", qty: 6, rate: 85 },
+    ];
+    discountEl.value = "0";
+    taxEl.value = "0";
+    renderItems();
+    showToast("Sample invoice filled.");
+  });
+
+  [fromNameEl, fromDetEl, notesEl, currEl, rememberEl].forEach(function (el) {
+    el.addEventListener("change", saveProfile);
+  });
+  [currEl, discountEl, taxEl].forEach(function (el) {
+    el.addEventListener("input", function () { renderItems(); });
+  });
+
+  function sanitizeWinAnsi(str) {
+    return String(str || "").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+  }
+
+  btnDownload.addEventListener("click", async function () {
+    if (typeof window.PDFLib === "undefined") {
+      showToast("PDF engine is still loading — please try again in a second.");
+      return;
+    }
+    saveProfile();
+    try {
+      var PDFLib = window.PDFLib;
+      var pdfDoc = await PDFLib.PDFDocument.create();
+      var page = pdfDoc.addPage([595.28, 841.89]); // A4
+      var fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+      var fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+      var rgb = PDFLib.rgb;
+      var dark = rgb(0.1, 0.12, 0.18);
+      var muted = rgb(0.42, 0.45, 0.52);
+      var accent = rgb(0.36, 0.48, 0.98);
+      var border = rgb(0.86, 0.88, 0.92);
+      var lightBg = rgb(0.96, 0.97, 0.99);
+
+      var y = 790;
+      // Header Title
+      page.drawText("INVOICE", { x: 48, y: y, size: 26, font: fontBold, color: accent });
+      page.drawText("#" + sanitizeWinAnsi(numEl.value || "INV-001"), { x: 48, y: y - 20, size: 11, font: fontBold, color: dark });
+
+      // Right Dates
+      page.drawText("Issue Date: " + sanitizeWinAnsi(dateEl.value), { x: 400, y: y + 4, size: 10, font: fontReg, color: muted });
+      page.drawText("Due Date:   " + sanitizeWinAnsi(dueEl.value), { x: 400, y: y - 12, size: 10, font: fontBold, color: dark });
+
+      // Divider
+      y -= 42;
+      page.drawLine({ start: { x: 48, y: y }, end: { x: 547, y: y }, thickness: 1, color: border });
+
+      // From / Bill To
+      y -= 24;
+      page.drawText("FROM", { x: 48, y: y, size: 8, font: fontBold, color: accent });
+      page.drawText("BILL TO", { x: 310, y: y, size: 8, font: fontBold, color: accent });
+
+      y -= 16;
+      page.drawText(sanitizeWinAnsi(fromNameEl.value || "Your Business"), { x: 48, y: y, size: 11, font: fontBold, color: dark });
+      page.drawText(sanitizeWinAnsi(toNameEl.value || "Client Name"), { x: 310, y: y, size: 11, font: fontBold, color: dark });
+
+      var fromLines = sanitizeWinAnsi(fromDetEl.value).split("\n").slice(0, 4);
+      var toLines = sanitizeWinAnsi(toDetEl.value).split("\n").slice(0, 4);
+      var maxBlock = Math.max(fromLines.length, toLines.length);
+      for (var i = 0; i < maxBlock; i++) {
+        y -= 14;
+        if (fromLines[i]) page.drawText(fromLines[i], { x: 48, y: y, size: 9.5, font: fontReg, color: muted });
+        if (toLines[i]) page.drawText(toLines[i], { x: 310, y: y, size: 9.5, font: fontReg, color: muted });
+      }
+
+      // Table Header
+      y -= 34;
+      page.drawRectangle({ x: 48, y: y - 6, width: 499, height: 22, color: lightBg });
+      page.drawText("DESCRIPTION", { x: 56, y: y + 1, size: 8.5, font: fontBold, color: muted });
+      page.drawText("QTY", { x: 345, y: y + 1, size: 8.5, font: fontBold, color: muted });
+      page.drawText("RATE", { x: 405, y: y + 1, size: 8.5, font: fontBold, color: muted });
+      page.drawText("AMOUNT", { x: 478, y: y + 1, size: 8.5, font: fontBold, color: muted });
+
+      var totals = calcTotals();
+      y -= 24;
+      for (var j = 0; j < lineItems.length; j++) {
+        var it = lineItems[j];
+        var amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+        page.drawText(sanitizeWinAnsi(it.desc || "Item").slice(0, 52), { x: 56, y: y, size: 10, font: fontReg, color: dark });
+        page.drawText(String(it.qty || 0), { x: 345, y: y, size: 10, font: fontReg, color: dark });
+        page.drawText(sanitizeWinAnsi(totals.sym + (Number(it.rate) || 0).toFixed(2)), { x: 405, y: y, size: 10, font: fontReg, color: dark });
+        page.drawText(sanitizeWinAnsi(totals.sym + amt.toFixed(2)), { x: 478, y: y, size: 10, font: fontBold, color: dark });
+        y -= 10;
+        page.drawLine({ start: { x: 48, y: y }, end: { x: 547, y: y }, thickness: 0.5, color: border });
+        y -= 18;
+        if (y < 140) break;
+      }
+
+      // Totals Summary
+      y -= 10;
+      page.drawText("Subtotal:", { x: 380, y: y, size: 10, font: fontReg, color: muted });
+      page.drawText(sanitizeWinAnsi(totals.sym + totals.sub.toFixed(2)), { x: 478, y: y, size: 10, font: fontReg, color: dark });
+      if (totals.discPct > 0) {
+        y -= 16;
+        page.drawText("Discount (" + totals.discPct + "%):", { x: 380, y: y, size: 10, font: fontReg, color: muted });
+        page.drawText(sanitizeWinAnsi("-" + totals.sym + totals.discAmt.toFixed(2)), { x: 478, y: y, size: 10, font: fontReg, color: dark });
+      }
+      if (totals.taxPct > 0) {
+        y -= 16;
+        page.drawText("Tax (" + totals.taxPct + "%):", { x: 380, y: y, size: 10, font: fontReg, color: muted });
+        page.drawText(sanitizeWinAnsi(totals.sym + totals.taxAmt.toFixed(2)), { x: 478, y: y, size: 10, font: fontReg, color: dark });
+      }
+      y -= 24;
+      page.drawRectangle({ x: 372, y: y - 7, width: 175, height: 24, color: lightBg });
+      page.drawText("TOTAL DUE", { x: 380, y: y + 1, size: 10, font: fontBold, color: dark });
+      page.drawText(sanitizeWinAnsi(totals.sym + totals.total.toFixed(2)), { x: 470, y: y + 1, size: 12, font: fontBold, color: accent });
+
+      // Notes
+      if (notesEl.value.trim()) {
+        y -= 42;
+        page.drawText("NOTES & PAYMENT TERMS", { x: 48, y: y, size: 8, font: fontBold, color: accent });
+        var noteLines = sanitizeWinAnsi(notesEl.value).split("\n").slice(0, 5);
+        for (var n = 0; n < noteLines.length; n++) {
+          y -= 14;
+          page.drawText(noteLines[n], { x: 48, y: y, size: 9.5, font: fontReg, color: muted });
+        }
+      }
+
+      var pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+      var blob = new Blob([pdfBytes], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      var safeNum = (numEl.value || "INV-001").replace(/[^a-zA-Z0-9_-]/g, "");
+      a.download = "invoice-" + safeNum + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded clean PDF invoice (zero watermark)!");
+    } catch (err) {
+      showToast("Error generating PDF: " + (err && err.message ? err.message : "unknown error"));
+    }
+  });
+
+  renderItems();
+});
+</script>

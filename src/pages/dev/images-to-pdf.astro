@@ -1,0 +1,322 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Toast from "../../components/Toast.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import { getToolById } from "../../lib/tools";
+
+const tool = getToolById("images-to-pdf")!;
+---
+
+<ToolLayout tool={tool}>
+  <section class="container-main pb-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="tool-card p-4 sm:p-6">
+        <!-- Privacy Banner -->
+        <div class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-primary/10 border border-primary/20 text-xs text-on-surface">
+          <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span><strong>100% Local Conversion:</strong> Combine phone photos, receipts, or ID scans into one PDF locally in browser RAM. Zero uploads, zero watermarks.</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div
+          id="img2pdf-dropzone"
+          class="border-2 border-dashed border-surface-container-highest hover:border-primary/50 transition-colors rounded-xl p-8 text-center cursor-pointer bg-surface-container-low/50"
+        >
+          <input type="file" id="img2pdf-file-input" multiple accept="image/jpeg,image/png,image/webp" class="hidden" />
+          <div class="flex flex-col items-center justify-center gap-3 pointer-events-none">
+            <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Choose images, drag &amp; drop, or paste (Ctrl+V)</p>
+              <p class="text-xs text-on-surface-variant mt-1">Supports JPG, PNG, and WebP — unlimited photos, reordered in seconds</p>
+            </div>
+            <button type="button" class="btn-primary text-xs pointer-events-auto mt-1">
+              Select Images
+            </button>
+          </div>
+        </div>
+
+        <!-- Image Queue & Options -->
+        <div id="img2pdf-workspace" class="hidden mt-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-on-surface flex items-center gap-2">
+              <span>Images in Order</span>
+              <span id="img2pdf-count" class="text-xs font-normal px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant">0 images</span>
+            </h3>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-img2pdf-add" class="text-xs text-primary hover:underline cursor-pointer">+ Add More</button>
+              <button type="button" id="btn-img2pdf-clear" class="text-xs text-error hover:underline cursor-pointer">Clear All</button>
+            </div>
+          </div>
+
+          <div id="img2pdf-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+
+          <!-- PDF Page Options -->
+          <div class="grid sm:grid-cols-2 gap-3 p-4 rounded-xl bg-surface-container-low border border-surface-container-highest">
+            <div>
+              <label for="pdf-page-size" class="block text-xs font-medium text-on-surface-variant mb-1">Page Size</label>
+              <select id="pdf-page-size" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary">
+                <option value="fit" selected>Fit to Image (Original Aspect)</option>
+                <option value="a4">A4 Portrait (210 × 297 mm)</option>
+                <option value="letter">US Letter (8.5 × 11 in)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pdf-margin" class="block text-xs font-medium text-on-surface-variant mb-1">Page Margin</label>
+              <select id="pdf-margin" class="w-full rounded-md border border-surface-container-highest bg-background px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary">
+                <option value="0" selected>No Margin (Full Bleed)</option>
+                <option value="24">Small Margin (24 pt)</option>
+                <option value="48">Standard Margin (48 pt)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-surface-container-highest">
+            <button type="button" id="btn-build-pdf" class="btn-primary text-sm flex items-center gap-2">
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span id="btn-build-pdf-text">Convert &amp; Download PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <AdSlot format="banner" class="my-6" />
+      </div>
+    </div>
+  </section>
+
+  <Toast id="toast-img2pdf" />
+</ToolLayout>
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.9/dist/pdf-lib.min.js"></script>
+
+<script is:inline>
+document.addEventListener("astro:page-load", function () {
+  var dropzone = document.getElementById("img2pdf-dropzone");
+  var fileInput = document.getElementById("img2pdf-file-input");
+  var workspace = document.getElementById("img2pdf-workspace");
+  var listEl = document.getElementById("img2pdf-list");
+  var countEl = document.getElementById("img2pdf-count");
+  var pageSizeEl = document.getElementById("pdf-page-size");
+  var marginEl = document.getElementById("pdf-margin");
+  var btnBuild = document.getElementById("btn-build-pdf");
+  var btnBuildText = document.getElementById("btn-build-pdf-text");
+  var btnAdd = document.getElementById("btn-img2pdf-add");
+  var btnClear = document.getElementById("btn-img2pdf-clear");
+  if (!dropzone || !fileInput) return;
+
+  var items = []; // { id, file, url, name, size }
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast-img2pdf");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+  }
+
+  function renderList() {
+    countEl.textContent = items.length + (items.length === 1 ? " image" : " images");
+    if (items.length === 0) {
+      workspace.classList.add("hidden");
+      dropzone.classList.remove("hidden");
+      return;
+    }
+    dropzone.classList.add("hidden");
+    workspace.classList.remove("hidden");
+
+    listEl.innerHTML = items.map(function (item, idx) {
+      return '<div class="flex items-center gap-3 p-2.5 rounded-lg border border-surface-container-highest bg-surface-container-low">' +
+        '<span class="text-xs font-mono text-on-surface-variant/60 w-5 text-center">' + (idx + 1) + '</span>' +
+        '<img src="' + item.url + '" alt="" class="size-10 rounded object-cover border border-surface-container-highest shrink-0" />' +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="text-xs font-medium text-on-surface truncate">' + item.name + '</div>' +
+          '<div class="text-[11px] text-on-surface-variant font-mono">' + formatSize(item.size) + '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1 shrink-0">' +
+          '<button type="button" class="move-up px-2 py-1 rounded text-xs bg-surface-container-high hover:bg-primary/20 disabled:opacity-30 cursor-pointer" data-idx="' + idx + '" ' + (idx === 0 ? "disabled" : "") + ' title="Move up">↑</button>' +
+          '<button type="button" class="move-down px-2 py-1 rounded text-xs bg-surface-container-high hover:bg-primary/20 disabled:opacity-30 cursor-pointer" data-idx="' + idx + '" ' + (idx === items.length - 1 ? "disabled" : "") + ' title="Move down">↓</button>' +
+          '<button type="button" class="remove-item px-2 py-1 rounded text-xs bg-surface-container-high hover:text-error cursor-pointer" data-idx="' + idx + '" title="Remove">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    listEl.querySelectorAll(".move-up").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.dataset.idx, 10);
+        if (i > 0) { var tmp = items[i - 1]; items[i - 1] = items[i]; items[i] = tmp; renderList(); }
+      });
+    });
+    listEl.querySelectorAll(".move-down").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.dataset.idx, 10);
+        if (i < items.length - 1) { var tmp = items[i + 1]; items[i + 1] = items[i]; items[i] = tmp; renderList(); }
+      });
+    });
+    listEl.querySelectorAll(".remove-item").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.dataset.idx, 10);
+        URL.revokeObjectURL(items[i].url);
+        items.splice(i, 1);
+        renderList();
+      });
+    });
+  }
+
+  function addFiles(fileList) {
+    var added = 0;
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      if (!f.type.startsWith("image/")) continue;
+      items.push({
+        file: f,
+        url: URL.createObjectURL(f),
+        name: f.name || ("image-" + (items.length + 1) + ".png"),
+        size: f.size,
+      });
+      added++;
+    }
+    if (added > 0) {
+      renderList();
+      showToast("Added " + added + " image" + (added === 1 ? "" : "s") + ".");
+    }
+  }
+
+  function imageToJpegBytes(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var objUrl = URL.createObjectURL(file);
+      img.onload = function () {
+        var canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(objUrl);
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error("Canvas export failed"));
+          blob.arrayBuffer().then(resolve).catch(reject);
+        }, "image/jpeg", 0.92);
+      };
+      img.onerror = function () { URL.revokeObjectURL(objUrl); reject(new Error("Image decode failed")); };
+      img.src = objUrl;
+    });
+  }
+
+  btnBuild.addEventListener("click", async function () {
+    if (!items.length) return;
+    if (typeof window.PDFLib === "undefined") {
+      showToast("PDF engine is still loading — try again in a second.");
+      return;
+    }
+    btnBuild.disabled = true;
+    btnBuildText.textContent = "Building PDF...";
+    try {
+      var pdfDoc = await window.PDFLib.PDFDocument.create();
+      var pageMode = pageSizeEl.value;
+      var margin = parseInt(marginEl.value, 10) || 0;
+
+      for (var i = 0; i < items.length; i++) {
+        var f = items[i].file;
+        var embedded;
+        if (f.type === "image/jpeg") {
+          embedded = await pdfDoc.embedJpg(await f.arrayBuffer());
+        } else if (f.type === "image/png") {
+          embedded = await pdfDoc.embedPng(await f.arrayBuffer());
+        } else {
+          // Convert WebP or other formats via local Canvas to JPEG
+          embedded = await pdfDoc.embedJpg(await imageToJpegBytes(f));
+        }
+
+        var imgW = embedded.width;
+        var imgH = embedded.height;
+        var pageW, pageH;
+
+        if (pageMode === "a4") { pageW = 595.28; pageH = 841.89; }
+        else if (pageMode === "letter") { pageW = 612; pageH = 792; }
+        else { pageW = imgW + margin * 2; pageH = imgH + margin * 2; }
+
+        var page = pdfDoc.addPage([pageW, pageH]);
+        var maxW = Math.max(10, pageW - margin * 2);
+        var maxH = Math.max(10, pageH - margin * 2);
+        var scale = Math.min(maxW / imgW, maxH / imgH);
+        var drawW = imgW * scale;
+        var drawH = imgH * scale;
+        var x = (pageW - drawW) / 2;
+        var y = (pageH - drawH) / 2;
+
+        page.drawImage(embedded, { x: x, y: y, width: drawW, height: drawH });
+      }
+
+      var pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+      var blob = new Blob([pdfBytes], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "images-combined.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Created " + items.length + "-page PDF (" + formatSize(blob.size) + ")!");
+    } catch (err) {
+      showToast("Error creating PDF: " + (err && err.message ? err.message : "unknown error"));
+    } finally {
+      btnBuild.disabled = false;
+      btnBuildText.textContent = "Convert & Download PDF";
+    }
+  });
+
+  btnAdd.addEventListener("click", function () { fileInput.click(); });
+  btnClear.addEventListener("click", function () {
+    items.forEach(function (it) { URL.revokeObjectURL(it.url); });
+    items = [];
+    fileInput.value = "";
+    renderList();
+  });
+
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files.length) {
+      addFiles(e.target.files);
+      fileInput.value = "";
+    }
+  });
+  dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("border-primary"); });
+  dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("border-primary"); });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("border-primary");
+    if (e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+
+  document.addEventListener("paste", function (e) {
+    if (!document.getElementById("img2pdf-dropzone")) return;
+    var clipItems = e.clipboardData && e.clipboardData.items;
+    if (!clipItems) return;
+    var files = [];
+    for (var i = 0; i < clipItems.length; i++) {
+      if (clipItems[i].type.indexOf("image") !== -1) {
+        var f = clipItems[i].getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+});
+</script>

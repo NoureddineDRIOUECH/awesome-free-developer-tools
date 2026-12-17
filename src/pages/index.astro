@@ -96,6 +96,30 @@ const flagshipTools = [
     accent: "from-violet-500/15 to-purple-500/5 border-violet-500/30",
     iconPath: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
   },
+  {
+    title: "Photo Compressor to Exact KB",
+    badge: "Everyday Favorite",
+    desc: "Shrink any photo or ID scan under 50KB, 100KB, 200KB, or 2MB for visa & job portals locally.",
+    href: "/dev/image-compressor",
+    accent: "from-sky-500/15 to-blue-500/5 border-sky-500/30",
+    iconPath: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+  },
+  {
+    title: "Images to PDF Converter",
+    badge: "New",
+    desc: "Turn phone photos, receipts, or document scans into a clean PDF locally — no watermarks.",
+    href: "/dev/images-to-pdf",
+    accent: "from-orange-500/15 to-amber-500/5 border-orange-500/30",
+    iconPath: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+  },
+  {
+    title: "Zero-Signup Invoice PDF",
+    badge: "Freelancers",
+    desc: "Generate clean, watermark-free PDF invoices in seconds with locally saved business details.",
+    href: "/generate/invoice-generator",
+    accent: "from-teal-500/15 to-emerald-500/5 border-teal-500/30",
+    iconPath: "M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z",
+  },
 ];
 ---
 
@@ -333,9 +357,9 @@ document.addEventListener("astro:page-load", function () {
       return {
         label: "IMAGE",
         actions: [
+          { title: "Compress to Exact KB", desc: "Shrink to 100KB / 200KB / 2MB", href: "/dev/image-compressor" },
           { title: "Redact / Blur Info", desc: "Blackout sensitive areas", href: "/dev/image-redactor" },
-          { title: "Strip EXIF & GPS", desc: "Remove hidden location tags", href: "/dev/exif-remover" },
-          { title: "Convert Format", desc: "Convert PNG, JPG & WebP", href: "/dev/image-converter" },
+          { title: "Convert to PDF", desc: "Turn images into a clean PDF", href: "/dev/images-to-pdf" },
         ],
       };
     }
