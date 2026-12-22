@@ -48,6 +48,7 @@ All-in-one collections covering most daily dev utility needs.
 - [SQL Formatter](https://webutil.tech/dev/sql-formatter) — Beautify SQL queries with customizable indentation.
 - [jsonlint.com](https://jsonlint.com) — JSON validator and formatter with error line highlighting.
 - [CyberChef](https://gchq.github.io/CyberChef) — The "Cyber Swiss Army Knife" for data transformation.
+- [XXF JSON Diff](https://xxf.app/tools/json-diff/) — Compare two JSON documents by value and export changes with JSON Pointer paths.
 
 ## Encoding & Crypto
 
