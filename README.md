@@ -38,6 +38,7 @@ All-in-one collections covering most daily dev utility needs.
 - [StackUtils](https://stackutils.dev) — 90+ browser-based utilities. No registration, privacy-friendly.
 - [IT-Tools](https://it-tools.tech) — Open-source collection of 80+ developer tools. Self-hostable.
 - [DevToys](https://devtoys.app) — Desktop app for Windows/macOS with 30+ developer utilities.
+- [Coding with Agents](https://codingwithagents.io/tools/) — Browser tools for formatting data, generating CSS, checking MCP configurations and estimating token costs.
 
 ## JSON & Data
 
